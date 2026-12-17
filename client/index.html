@@ -644,10 +644,20 @@
       top: 0;
       left: 7%;
       right: 7%;
-      height: max(3px, calc(var(--u) * .8));
+      height: max(3px, calc(var(--u) * .8 * var(--led-thick, 1)));
       border-radius: 0 0 4px 4px;
-      background: var(--accent);
-      box-shadow: 0 0 calc(var(--u) * 2.5) var(--accent);
+      background: var(--led, var(--accent));
+      box-shadow: 0 0 calc(var(--u) * 2.5 * var(--led-thick, 1)) var(--led, var(--accent));
+      opacity: var(--led-bright, 1);
+    }
+
+    /* Custom light bar: the strip can be switched off, and an optional glow runs around the screen's edge. */
+    .pad-view[data-led-strip="off"] .touchpad::before { display: none; }
+    .led-edge { position: absolute; inset: 0; z-index: 0; pointer-events: none; display: none; border-radius: inherit; }
+    .pad-view[data-led-edge] .led-edge {
+      display: block;
+      opacity: var(--led-bright, 1);
+      box-shadow: inset 0 0 calc(var(--led-edge, .5) * 110px) calc(var(--led-edge, .5) * 10px) var(--led, var(--accent));
     }
 
     .pad-view:not([data-conn="open"]) .touchpad::before { animation: pulse 1.1s ease-in-out infinite; }
@@ -1307,6 +1317,131 @@
       .home .topbar .clock { display: none; }
     }
     html[dir="rtl"] #closeSettings svg, html[dir="rtl"] #mapBack svg { transform: scaleX(-1); }
+
+    /* ================= Studio: themes, wallpapers, presets, mouse and custom controls ================= */
+
+    /* Wallpaper: one fixed layer under every screen. While one is set, the built-in backdrops step aside. */
+    #wallpaper { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; display: none; background: var(--wp-bg, transparent); }
+    html[data-wp] #wallpaper { display: block; }
+    html[data-wp] .backdrop { display: none; }
+    html[data-wp-pad] .pad-view { background: transparent; }
+    #wallpaper .wp-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: var(--wp-fit, cover); filter: blur(var(--wp-blur, 0px)); transform: scale(var(--wp-zoom, 1)); }
+    #wallpaper .wp-dim { position: absolute; inset: 0; background: rgba(var(--wp-dim-rgb, 0, 0, 0), var(--wp-dim, 0)); }
+
+    /* Light theme. The controller's own plates stay dark; the page around them turns light. */
+    html[data-theme="light"] {
+      color-scheme: light;
+      --deep: #dde6f4;
+      --text: #0d1730;
+      --muted: rgba(13, 23, 48, .76);
+      --faint: rgba(13, 23, 48, .52);
+      --line: rgba(13, 23, 48, .22);
+      --line-soft: rgba(13, 23, 48, .12);
+      --panel: rgba(255, 255, 255, .66);
+      --panel-strong: rgba(255, 255, 255, .96);
+      --tile: rgba(255, 255, 255, .72);
+      --glow: 0 0 0 2px #0d1730, 0 0 16px rgba(13, 23, 48, .25);
+      --wp-dim-rgb: 255, 255, 255;
+    }
+    html[data-theme="light"] .backdrop {
+      background:
+        radial-gradient(120% 70% at 75% 115%, rgba(120, 175, 255, .55), transparent 62%),
+        radial-gradient(80% 60% at 0% -10%, rgba(255, 255, 255, .95), transparent 60%),
+        linear-gradient(165deg, #f4f8ff 0%, #d8e5fb 45%, #bdd3f6 72%, #e6eefc 100%);
+    }
+    html[data-theme="light"] .sparkles { display: none; }
+    html[data-theme="light"] .waves { opacity: .35; }
+    html[data-theme="light"] .pad-view { background: radial-gradient(75% 95% at 10% -15%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%), #e4e9f2; }
+    html[data-theme="light"][data-wp-pad] .pad-view { background: transparent; }
+    html[data-theme="light"] .pad-view::before { opacity: .06; filter: invert(1); }
+    html[data-theme="light"] .icon-btn { background: rgba(13, 23, 48, .08); }
+    html[data-theme="light"] .icon-btn:hover { background: rgba(13, 23, 48, .15); }
+    html[data-theme="light"] .btn, html[data-theme="light"] .key-btn { background: rgba(13, 23, 48, .09); color: var(--text); }
+    html[data-theme="light"] .btn:hover { background: rgba(13, 23, 48, .16); }
+    html[data-theme="light"] .btn.primary { background: linear-gradient(180deg, #3d8dff, #1e63d6); color: #fff; }
+    html[data-theme="light"] .btn.danger { background: rgba(214, 40, 70, .12); box-shadow: inset 0 0 0 1px rgba(214, 40, 70, .5); }
+    html[data-theme="light"] .key-btn.listening { background: #0d1730; color: #fff; }
+    html[data-theme="light"] .field { background-color: rgba(255, 255, 255, .75); }
+    html[data-theme="light"] .field:focus { box-shadow: inset 0 0 0 2px #0d1730, 0 0 14px rgba(13, 23, 48, .25); }
+    html[data-theme="light"] select.field { background-image: linear-gradient(45deg, transparent 50%, #0d1730 50%), linear-gradient(135deg, #0d1730 50%, transparent 50%); }
+    html[data-theme="light"] select.field option, html[data-theme="light"] .lang-pick option, html[data-theme="light"] .lang-select option { background: #fff; color: #0d1730; }
+    html[data-theme="light"] .nav-item:hover { color: var(--text); background: rgba(13, 23, 48, .07); }
+    html[data-theme="light"] .nav-item[aria-selected="true"] { color: var(--text); background: rgba(13, 23, 48, .12); }
+    html[data-theme="light"] .row:hover { background: rgba(13, 23, 48, .05); }
+    html[data-theme="light"] .check { background: rgba(255, 255, 255, .8); box-shadow: inset 0 0 0 2px rgba(13, 23, 48, .6); }
+    html[data-theme="light"] .check:checked { background: #1f6fe6; box-shadow: inset 0 0 0 2px #1f6fe6; }
+    html[data-theme="light"] .gp-device-icon, html[data-theme="light"] .map-list-item { background: rgba(13, 23, 48, .07); color: var(--text); }
+    html[data-theme="light"] .map-list-item.sel { background: rgba(13, 23, 48, .14); }
+    html[data-theme="light"] .map-tabs button:hover { color: var(--text); background: rgba(13, 23, 48, .07); }
+    html[data-theme="light"] .map-tabs button[aria-selected="true"], html[data-theme="light"] .map-chip.sel { background: #0d1730; color: #fff; }
+    html[data-theme="light"] .map-menu button:hover, html[data-theme="light"] .map-file:hover { background: rgba(13, 23, 48, .09); }
+    html[data-theme="light"] .scrim { background: rgba(230, 237, 250, .55); }
+    html[data-theme="light"] .options-menu { background: var(--panel-strong); }
+    html[data-theme="light"] .map-row { background: rgba(13, 23, 48, .06); }
+    html[data-theme="light"] .tile { box-shadow: inset 0 0 0 1px var(--line), 0 16px 34px -20px rgba(13, 23, 48, .55); }
+    html[data-theme="light"] .topbar, html[data-theme="light"] .app-mark, html[data-theme="light"] .screen-title,
+    html[data-theme="light"] .clock, html[data-theme="light"] .page-title { color: var(--text); text-shadow: none; }
+
+    /* Settings pages added by the studio */
+    .studio-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+    .studio-actions .field { width: min(280px, 100%); }
+    .studio-sub { margin: 26px 0 0; font-size: 18px; font-weight: 400; }
+    .row .rng { width: min(280px, 44vw); accent-color: var(--accent); direction: ltr; }
+    .row input[type="color"] { width: 58px; height: 38px; padding: 2px; border: 0; border-radius: 4px; background: transparent; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+    .row .field { width: min(280px, 46vw); }
+    .row-val { font-size: 13px; color: var(--muted); min-width: 34px; text-align: end; font-variant-numeric: tabular-nums; }
+    .row-ctl { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 10px; }
+    .row.stack { grid-template-columns: 1fr; }
+    .row.stack .field, .row.stack .code { width: 100%; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 18px; border-top: 1px solid var(--line-soft); }
+    .swatch { position: relative; width: 82px; height: 52px; padding: 0; border: 0; border-radius: 6px; background: var(--sw, #223); box-shadow: inset 0 0 0 1px var(--line); color: #fff; font-size: 11.5px; display: flex; align-items: flex-end; justify-content: center; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); overflow: hidden; }
+    .swatch span { padding-bottom: 4px; }
+    .swatch-light { color: #0d1730; text-shadow: none; }
+    .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--text); }
+    .swatch:hover { box-shadow: var(--glow); }
+    .wp-preview { height: 120px; margin: 0 18px 14px; border-radius: 6px; background: #0b1b3a center / cover no-repeat; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; position: relative; }
+    .wp-preview video, .wp-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge { display: inline-block; margin-inline-start: 8px; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 400; vertical-align: middle; background: color-mix(in srgb, var(--accent) 28%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
+    .badge.warn { background: rgba(255, 208, 77, .2); box-shadow: inset 0 0 0 1px rgba(255, 208, 77, .6); }
+
+    .preset-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+    .preset-item { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; padding: 14px 18px; border-radius: 6px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-soft); }
+    .preset-item.active { box-shadow: inset 0 0 0 2px var(--accent); }
+    .preset-name { font-size: 16px; font-weight: 400; overflow-wrap: anywhere; }
+    .preset-meta { grid-column: 1; font-size: 13px; color: var(--muted); font-weight: 300; line-height: 1.45; }
+    .preset-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+    .preset-actions .btn { height: 36px; padding: 0 14px; font-size: 14px; }
+    @media (max-width: 640px) { .preset-item { grid-template-columns: 1fr; } .preset-actions { grid-column: 1; grid-row: auto; justify-content: flex-start; } }
+
+    .rule-card { margin-top: 12px; padding: 14px 18px; border-radius: 6px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-soft); display: grid; gap: 12px; }
+    .rule-card.off { opacity: .6; }
+    .rule-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .rule-head .field { width: min(240px, 100%); height: 38px; }
+    .rule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .rule-grid label { display: grid; gap: 5px; font-size: 13px; color: var(--muted); font-weight: 300; }
+    .rule-grid .field { height: 38px; }
+    .out-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .out-chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 6px 0 12px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--accent) 24%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); font-size: 13px; }
+    .out-chip button { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .25); color: #fff; line-height: 1; font-size: 13px; }
+    .out-add { height: 30px; width: auto; min-width: 120px; font-size: 13px; padding: 0 28px 0 10px; }
+    textarea.code { width: 100%; min-height: 150px; padding: 12px 14px; border: 0; border-radius: 4px; background: rgba(0, 0, 0, .32); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; resize: vertical; direction: ltr; text-align: left; unicode-bidi: plaintext; }
+    textarea.code:focus { outline: none; box-shadow: inset 0 0 0 2px var(--text); }
+    html[data-theme="light"] textarea.code { background: rgba(255, 255, 255, .8); }
+    .console { max-height: 170px; margin: 10px 0 0; padding: 10px 12px; overflow: auto; border-radius: 4px; background: rgba(0, 0, 0, .3); font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; direction: ltr; text-align: left; }
+    html[data-theme="light"] .console { background: rgba(255, 255, 255, .75); }
+    .console .err { color: var(--bad); }
+    .api-ref { margin-top: 14px; padding: 12px 16px; border-radius: 6px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-soft); }
+    .api-ref summary { cursor: pointer; font-size: 15px; }
+    .api-ref pre { margin: 10px 0 0; font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; direction: ltr; text-align: left; color: var(--muted); }
+    .mouse-capture { display: grid; place-items: center; min-height: 64px; margin-top: 12px; padding: 10px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 0 0 0 1px var(--accent); font-size: 14px; text-align: center; cursor: crosshair; user-select: none; }
+
+    /* In-game mouse control */
+    .mouse-hud { position: absolute; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; z-index: 6; transform: translateX(-50%); max-width: 92vw; height: 32px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--panel-strong); box-shadow: inset 0 0 0 1px var(--line), 0 6px 20px -8px rgba(0, 0, 0, .7); color: var(--text); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mouse-hud[data-state="on"] { box-shadow: inset 0 0 0 2px var(--accent), 0 0 18px -4px var(--accent); }
+    .pad-view.mouse-on { cursor: none; }
+    .pad-view.mouse-on .touchpad { cursor: none; }
+    .menu-preset { display: grid; gap: 6px; margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+    .menu-preset .field { height: 40px; }
   </style>
 <!-- Bundled Noto Sans Arabic font license
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
@@ -1406,6 +1541,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
 <body>
+  <div id="wallpaper" aria-hidden="true"></div>
   <aside class="solidarity" id="solidarity" aria-label="Free Palestine">
     <span>Free Palestine</span>
     <span class="solidarity-flags">
@@ -1502,6 +1638,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       </button>
     </div>
+    <div class="led-edge" id="ledEdge" aria-hidden="true"></div>
     <div class="pad-area">
       <button class="ctl trigger" data-ctl="l2" data-btn="L2" type="button"><span class="trigger-fill" data-fill="L2"></span><span class="engraved">L2</span><span class="keyhint" data-hint="L2"></span></button>
       <button class="ctl bumper" data-ctl="l1" data-btn="L1" type="button"><span class="engraved">L1</span><span class="keyhint" data-hint="L1"></span></button>
@@ -1548,6 +1685,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <button class="ctl stick-btn" data-ctl="r3" data-btn="R3" type="button" aria-label="R3"><span class="engraved">R3</span><span class="keyhint" data-hint="R3"></span></button>
     </div>
 
+    <button class="mouse-hud" id="mouseHud" type="button" hidden></button>
+
     <!-- Layout editor: the bar can be dragged by its grip; the panel follows the selected control -->
     <div class="layout-bar" id="layoutBar" hidden>
       <span class="lb-grip" id="lbGrip" role="button" aria-label="Move this bar" data-i18n-aria-label="Move this bar">
@@ -1593,12 +1732,36 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="settings-body">
       <nav class="settings-nav" role="tablist" aria-label="Settings" data-i18n-aria-label="Settings">
         <button class="nav-item" role="tab" data-page="device" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><span data-i18n="This device">This device</span></button>
+        <button class="nav-item" role="tab" data-page="presets" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg><span data-i18n="Presets">Presets</span></button>
         <button class="nav-item" role="tab" data-page="keyboard" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg><span data-i18n="Keyboard">Keyboard</span></button>
+        <button class="nav-item" role="tab" data-page="mouse" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="5.5"/><path d="M12 2.5v7M6.5 9.5h11"/></svg><span data-i18n="Mouse">Mouse</span></button>
+        <button class="nav-item" role="tab" data-page="custom" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span data-i18n="Custom controls">Custom controls</span></button>
         <button class="nav-item" role="tab" data-page="gamepads" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 4.8 6.4l-1 3.4a2.6 2.6 0 0 1-4.4 1.2L14.4 16H9.6l-2 2a2.6 2.6 0 0 1-4.4-1.2l-1-3.4A5 5 0 0 1 7 7z"/><path d="M7.5 10v3M6 11.5h3"/></svg><span data-i18n="Gamepads">Gamepads</span></button>
+        <button class="nav-item" role="tab" data-page="look" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.6-1.2-1.7-1.2-3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.2" r="1.2"/><circle cx="15.3" cy="7.6" r="1.2"/></svg><span data-i18n="Appearance">Appearance</span></button>
         <button class="nav-item" role="tab" data-page="experimental" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5l-5.4 8.7A1.9 1.9 0 0 0 6.2 21h11.6a1.9 1.9 0 0 0 1.6-2.8L14 9.5V3"/><path d="M7.4 15h9.2"/></svg><span data-i18n="Experimental">Experimental</span></button>
       </nav>
 
       <div class="settings-pages">
+        <section data-page="presets" hidden>
+          <h2 class="page-title" data-i18n="Presets">Presets</h2>
+          <p class="hint" data-i18n="A preset remembers your keys, mouse settings, custom controls and, if you like, the look of the page. Switch between games in one tap.">A preset remembers your keys, mouse settings, custom controls and, if you like, the look of the page. Switch between games in one tap.</p>
+          <div id="presetsRoot"></div>
+        </section>
+        <section data-page="mouse" hidden>
+          <h2 class="page-title" data-i18n="Mouse">Mouse</h2>
+          <p class="hint" data-i18n="Use a mouse on a computer: moving it can steer a stick or the touchpad, and its buttons and wheel can be bound to controls on the Keyboard page.">Use a mouse on a computer: moving it can steer a stick or the touchpad, and its buttons and wheel can be bound to controls on the Keyboard page.</p>
+          <div id="mouseRoot"></div>
+        </section>
+        <section data-page="custom" hidden>
+          <h2 class="page-title" data-i18n="Custom controls">Custom controls</h2>
+          <p class="hint" data-i18n="Make a key or mouse button do more than one thing: hold several buttons, toggle, rapid-fire or play a macro. Or write a script for full control.">Make a key or mouse button do more than one thing: hold several buttons, toggle, rapid-fire or play a macro. Or write a script for full control.</p>
+          <div id="customRoot"></div>
+        </section>
+        <section data-page="look" hidden>
+          <h2 class="page-title" data-i18n="Appearance">Appearance</h2>
+          <p class="hint" data-i18n="Theme, wallpaper and the controller's light bar. Saved on this phone or computer only.">Theme, wallpaper and the controller's light bar. Saved on this phone or computer only.</p>
+          <div id="lookRoot"></div>
+        </section>
         <section data-page="gamepads" hidden>
           <h2 class="page-title" data-i18n="Gamepads">Gamepads</h2>
           <p class="hint" data-i18n="Choose what each button and stick on a gamepad does. Mappings are saved in this browser, for every gamepad of the same kind.">Choose what each button and stick on a gamepad does. Mappings are saved in this browser, for every gamepad of the same kind.</p>
@@ -1691,7 +1854,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </button>
     <h2 data-i18n="Options">Options</h2>
     <div class="rows" id="menuRows"></div>
+    <label class="menu-preset"><span data-i18n="Preset">Preset</span><select class="field" id="menuPreset"></select></label>
     <div class="actions">
+      <button class="btn" type="button" id="menuMouse" data-i18n="Capture the mouse" hidden>Capture the mouse</button>
       <button class="btn" type="button" id="menuLayout" data-i18n="Edit the button layout">Edit the button layout</button>
       <button class="btn" type="button" id="menuInvite" data-i18n="Invite someone">Invite someone</button>
       <button class="btn" type="button" id="menuSettings" data-i18n="All settings">All settings</button>
@@ -2130,7 +2295,221 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "Together": "Juntos",
     "Separately": "Separadamente",
     "Reset": "Restaurar",
-    "Reset the selected control": "Restaurar o comando selecionado"
+    "Reset the selected control": "Restaurar o comando selecionado",
+    "(changed)": "(alterado)",
+    "+ Add a control": "+ Adicionar um comando",
+    "1 is straight. Higher: small movements stay gentle, fast ones turn quickly.": "1 é linear. Mais alto: movimentos pequenos ficam suaves e os rápidos giram depressa.",
+    "A picture, a GIF or a video file (.mp4, .webm). Some sites don't allow other pages to use their files.": "Uma imagem, um GIF ou um vídeo (.mp4, .webm). Alguns sites não deixam outras páginas usarem seus arquivos.",
+    "A preset remembers your keys, mouse settings, custom controls and, if you like, the look of the page. Switch between games in one tap.": "Uma predefinição guarda suas teclas, o mouse, os comandos personalizados e, se quiser, o visual da página. Troque de jogo com um toque.",
+    "A rule listens for one key or mouse button and presses controls for you. The key still does whatever the Keyboard page says too: clear it there if it should only do this.": "Uma regra espera uma tecla ou botão do mouse e aperta comandos por você. A tecla também continua fazendo o que a página Teclado define: limpe-a lá se ela só deve fazer isto.",
+    "A soft glow around the controller screen. 0 turns it off.": "Um brilho suave ao redor da tela do controle. 0 desliga.",
+    "Add a rule": "Adicionar uma regra",
+    "Add a script": "Adicionar um script",
+    "Also behind the controller": "Também atrás do controle",
+    "Also light a linked controller": "Acender também um controle vinculado",
+    "Also store the theme, light bar, custom CSS and a wallpaper colour or web address. A wallpaper file from this device is never included.": "Guarda também o tema, a barra de luz, o CSS personalizado e a cor ou o endereço web do papel de parede. Um arquivo de papel de parede deste aparelho nunca é incluído.",
+    "Angle": "Ângulo",
+    "Appearance": "Aparência",
+    "Auto-clicker on left click": "Cliques automáticos no clique esquerdo",
+    "Automatic": "Automático",
+    "Behind every screen. A picture, a GIF, a video, an address on the web, a colour or a gradient.": "Atrás de todas as telas. Uma imagem, um GIF, um vídeo, um endereço da web, uma cor ou um degradê.",
+    "Blossom": "Flor de cerejeira",
+    "Blur": "Desfoque",
+    "Breathing": "Respiração",
+    "Brightness": "Brilho",
+    "Capture key": "Tecla de captura",
+    "Capture on click": "Capturar ao clicar",
+    "Capture or release the mouse": "Capturar ou soltar o mouse",
+    "Capture the mouse": "Capturar o mouse",
+    "Choose a file": "Escolher um arquivo",
+    "Choose a video.": "Escolha um vídeo.",
+    "Choose an image or a video.": "Escolha uma imagem ou um vídeo.",
+    "Choose an image.": "Escolha uma imagem.",
+    "Choose another file": "Escolher outro arquivo",
+    "Click here or press {key} to capture the mouse": "Clique aqui ou aperte {key} para capturar o mouse",
+    "Clicking the empty part of the controller screen captures the mouse.": "Clicar na parte vazia da tela do controle captura o mouse.",
+    "Colour": "Cor",
+    "Colour mode": "Modo de cor",
+    "Copy": "Copiar",
+    "Crimson": "Carmesim",
+    "Custom CSS": "CSS personalizado",
+    "Custom colour": "Cor personalizada",
+    "Custom controls": "Comandos personalizados",
+    "Dark": "Escuro",
+    "Dark, light, or follow this device's setting.": "Escuro, claro ou seguir a configuração deste aparelho.",
+    "Darken (or lighten, in the light theme) so the controls stay easy to read.": "Escurece (ou clareia, no tema claro) para os comandos continuarem fáceis de ler.",
+    "Daylight": "Luz do dia",
+    "Default": "Padrão",
+    "Delete": "Excluir",
+    "Delete “{name}”?": "Excluir “{name}”?",
+    "Dim": "Escurecer",
+    "Draw a circle with the right stick": "Desenhar um círculo com o analógico direito",
+    "Export": "Exportar",
+    "Export all": "Exportar tudo",
+    "Fade between two colours": "Transição entre duas cores",
+    "File": "Arquivo",
+    "Fill the screen": "Preencher a tela",
+    "First colour": "Primeira cor",
+    "Fit": "Ajuste",
+    "Flash when you press a button": "Piscar ao apertar um botão",
+    "Follow the PS4": "Seguir o PS4",
+    "Forest": "Floresta",
+    "Games see a stick as speed: the further it is pushed, the faster the view turns. The touchpad option moves a finger across the pad.": "Os jogos veem o analógico como velocidade: quanto mais empurrado, mais rápido a visão gira. A opção de touchpad move um dedo pelo painel.",
+    "Give the preset a name first.": "Dê um nome à predefinição primeiro.",
+    "Gradient": "Degradê",
+    "Graphite": "Grafite",
+    "Hold: while the trigger is held": "Segurar: enquanto a tecla é mantida",
+    "Import a file": "Importar um arquivo",
+    "Imported {count}.": "{count} importada(s).",
+    "Imported {count}. Scripts in them are switched off until you turn them on.": "{count} importada(s). Os scripts nelas ficam desligados até você ligá-los.",
+    "In the controller screen, click the screen or press {key} to capture the mouse. Esc lets go.": "Na tela do controle, clique na tela ou aperte {key} para capturar o mouse. Esc solta.",
+    "In the controller screen, these keys step through the presets above. The Options menu (☰) has a list too.": "Na tela do controle, estas teclas percorrem as predefinições acima. O menu Opções (☰) também tem uma lista.",
+    "Include the look": "Incluir o visual",
+    "Insert an example…": "Inserir um exemplo…",
+    "Invert up and down": "Inverter cima e baixo",
+    "Left click": "Clique esquerdo",
+    "Left stick (move)": "Analógico esquerdo (mover)",
+    "Light": "Claro",
+    "Light bar": "Barra de luz",
+    "Light bar turns red while aiming": "Barra de luz fica vermelha ao mirar",
+    "Line {line}: {message}": "Linha {line}: {message}",
+    "Macro: play a sequence": "Macro: executar uma sequência",
+    "Make a key or mouse button do more than one thing: hold several buttons, toggle, rapid-fire or play a macro. Or write a script for full control.": "Faça uma tecla ou botão do mouse fazer mais de uma coisa: segurar vários botões, alternar, disparo rápido ou executar uma macro. Ou escreva um script para controle total.",
+    "Many games ignore a stick that is barely moved. Raise this until the smallest mouse movement still turns the view.": "Muitos jogos ignoram um analógico quase parado. Aumente até o menor movimento do mouse ainda girar a visão.",
+    "Middle click": "Clique do meio",
+    "Midnight": "Meia-noite",
+    "Mouse": "Mouse",
+    "Mouse back": "Mouse voltar",
+    "Mouse buttons and wheel": "Botões e roda do mouse",
+    "Mouse captured · Esc or {key} to release": "Mouse capturado · Esc ou {key} para soltar",
+    "Mouse forward": "Mouse avançar",
+    "Mouse look": "Olhar com o mouse",
+    "Mouse movement drives": "O movimento do mouse controla",
+    "Name this rule": "Dê um nome a esta regra",
+    "Name this script": "Dê um nome a este script",
+    "Name, like GTA V": "Nome, como GTA V",
+    "New name": "Novo nome",
+    "Next preset": "Próxima predefinição",
+    "No file chosen.": "Nenhum arquivo escolhido.",
+    "No preset": "Sem predefinição",
+    "No preset in use": "Nenhuma predefinição em uso",
+    "Nothing chosen yet.": "Nada escolhido ainda.",
+    "Now": "Agora",
+    "Ocean": "Oceano",
+    "On": "Ligado",
+    "On the keyboard layout, choose a control, press its key button, then click a mouse button or scroll the wheel on the box that appears. Mouse buttons work while the mouse is captured.": "No layout do teclado, escolha um comando, aperte o botão da tecla e depois clique um botão do mouse ou role a roda na caixa que aparece. Os botões do mouse funcionam enquanto ele está capturado.",
+    "One step per line: press CROSS+R1 80 holds both for 80 ms, wait 120 pauses. # starts a note.": "Um passo por linha: press CROSS+R1 80 segura os dois por 80 ms, wait 120 pausa. # inicia uma nota.",
+    "Open the keyboard layout": "Abrir o layout do teclado",
+    "Or click here with a mouse button, or scroll the wheel": "Ou clique aqui com um botão do mouse, ou role a roda",
+    "Picture or GIF from this device": "Imagem ou GIF deste aparelho",
+    "Picture or video from a web address": "Imagem ou vídeo de um endereço da web",
+    "Preset": "Predefinição",
+    "Preset: {name}": "Predefinição: {name}",
+    "Presets": "Predefinições",
+    "Press Update on a preset below to keep what you changed.": "Aperte Atualizar numa predefinição abaixo para guardar o que você mudou.",
+    "Press a key or click…": "Aperte uma tecla ou clique…",
+    "Pressed in the controller screen.": "Apertada na tela do controle.",
+    "Presses": "Aperta",
+    "Presses per second": "Toques por segundo",
+    "Previous preset": "Predefinição anterior",
+    "Put the theme, wallpaper, light bar and custom CSS back to how they started?": "Voltar o tema, o papel de parede, a barra de luz e o CSS personalizado ao estado inicial?",
+    "Rainbow": "Arco-íris",
+    "Rapid fire: tap over and over while held": "Disparo rápido: tocar sem parar enquanto mantido",
+    "Release the mouse": "Soltar o mouse",
+    "Reload": "Recarregar",
+    "Rename": "Renomear",
+    "Repeat while the trigger is held": "Repetir enquanto a tecla é mantida",
+    "Replace this script with the example?": "Substituir este script pelo exemplo?",
+    "Replace “{name}” with your current keys, mouse and custom controls?": "Substituir “{name}” pelas suas teclas, mouse e comandos personalizados atuais?",
+    "Reset the look": "Restaurar o visual",
+    "Response curve": "Curva de resposta",
+    "Restart": "Reiniciar",
+    "Right click": "Clique direito",
+    "Right stick (look)": "Analógico direito (olhar)",
+    "Rules": "Regras",
+    "Running": "Em execução",
+    "Runs scripts": "Executa scripts",
+    "Safe mode is on, so scripts and custom CSS are off.": "O modo seguro está ligado, então scripts e CSS personalizado ficam desligados.",
+    "Save as a new preset": "Salvar como nova predefinição",
+    "Save what you have now": "Salvar o que você tem agora",
+    "Saved: {name}": "Salvo: {name}",
+    "Screen-edge glow": "Brilho na borda da tela",
+    "Scripts": "Scripts",
+    "Scripts are small JavaScript programs for anything rules cannot do. They run in a sandbox with no network and no access to this page, but only switch on ones you wrote or trust.": "Scripts são pequenos programas JavaScript para o que as regras não fazem. Rodam numa área isolada, sem rede e sem acesso a esta página, mas ligue só os que você escreveu ou em que confia.",
+    "Second colour": "Segunda cor",
+    "Send this colour to a DualShock 4 or DualSense linked under Experimental.": "Envia esta cor a um DualShock 4 ou DualSense vinculado em Experimental.",
+    "Sensitivity, side to side": "Sensibilidade, de lado a lado",
+    "Sensitivity, up and down": "Sensibilidade, para cima e para baixo",
+    "Shift toggles sprint (L3)": "Shift alterna a corrida (L3)",
+    "Show all of it": "Mostrar tudo",
+    "Show the strip": "Mostrar a faixa",
+    "Show the wallpaper on the controller screen too.": "Mostrar o papel de parede também na tela do controle.",
+    "Skip the dead zone": "Pular a zona morta",
+    "Smoothing": "Suavização",
+    "Softens jitter. Too much feels floaty.": "Suaviza tremidas. Demais dá sensação de flutuar.",
+    "Solid colour": "Cor sólida",
+    "Speed": "Velocidade",
+    "Starter": "Inicial",
+    "Starting": "Iniciando",
+    "Stopped: error": "Parado: erro",
+    "Stretch": "Esticar",
+    "Strip thickness": "Espessura da faixa",
+    "Style anything on the page with your own CSS. It runs only on this device. If a style makes the page hard to use, open the page with ?safe added to its address.": "Estilize qualquer coisa na página com seu próprio CSS. Vale só neste aparelho. Se um estilo deixar a página difícil de usar, abra a página com ?safe no fim do endereço.",
+    "Sunset": "Pôr do sol",
+    "Switch while playing": "Trocar durante o jogo",
+    "That file could not be read.": "Não foi possível ler esse arquivo.",
+    "That file is not valid JSON.": "Esse arquivo não é um JSON válido.",
+    "That file is too big.": "Esse arquivo é grande demais.",
+    "That image is over 40 MB.": "Essa imagem passa de 40 MB.",
+    "That is the most presets this page keeps. Delete one first.": "Este é o máximo de predefinições que a página guarda. Exclua uma antes.",
+    "That is the most rules this page keeps.": "Este é o máximo de regras que a página guarda.",
+    "That is the most scripts this page keeps.": "Este é o máximo de scripts que a página guarda.",
+    "That video is over 80 MB.": "Esse vídeo passa de 80 MB.",
+    "The bar along the top of the touchpad.": "A barra ao longo do topo do touchpad.",
+    "The browser did not let the mouse be captured. Click the page, then try again.": "O navegador não deixou capturar o mouse. Clique na página e tente de novo.",
+    "The glowing strip on the touchpad and the glow around the screen. The PS4 still decides its controller's real light; this is what this page shows, plus a linked controller if you like.": "A faixa brilhante no touchpad e o brilho ao redor da tela. O PS4 ainda decide a luz real do controle; isto é o que esta página mostra, e também um controle vinculado, se quiser.",
+    "The script stopped answering and was switched off.": "O script parou de responder e foi desligado.",
+    "The wallpaper could not be loaded.": "Não foi possível carregar o papel de parede.",
+    "The wallpaper file is no longer on this device.": "O arquivo do papel de parede não está mais neste aparelho.",
+    "Theme": "Tema",
+    "Theme, wallpaper and the controller's light bar. Saved on this phone or computer only.": "Tema, papel de parede e a barra de luz do controle. Salvos só neste celular ou computador.",
+    "There is no preset in that file.": "Não há predefinição nesse arquivo.",
+    "This browser cannot capture the mouse, so mouse movement is not available here. Mouse buttons on the Keyboard page need it too.": "Este navegador não captura o mouse, então o movimento do mouse não está disponível aqui. Os botões do mouse na página Teclado também precisam disso.",
+    "This macro is too long": "Esta macro é longa demais",
+    "Time must be 0 to 60000 ms": "O tempo deve ser de 0 a 60000 ms",
+    "Toggle: press once to hold, again to let go": "Alternar: aperte uma vez para segurar, de novo para soltar",
+    "Trigger": "Tecla de ativação",
+    "Unknown control": "Comando desconhecido",
+    "Unknown step": "Passo desconhecido",
+    "Update": "Atualizar",
+    "Updated: {name}": "Atualizado: {name}",
+    "Use": "Usar",
+    "Use a mouse on a computer: moving it can steer a stick or the touchpad, and its buttons and wheel can be bound to controls on the Keyboard page.": "Use um mouse no computador: movê-lo pode controlar um analógico ou o touchpad, e seus botões e roda podem ser associados a comandos na página Teclado.",
+    "Use an address that starts with http:// or https://": "Use um endereço que comece com http:// ou https://",
+    "Use the mouse as a controller": "Usar o mouse como controle",
+    "Video from this device": "Vídeo deste aparelho",
+    "Wallpaper": "Papel de parede",
+    "Wallpaper set for this visit only: this browser won't keep files.": "Papel de parede definido só para esta visita: este navegador não guarda arquivos.",
+    "Wallpaper set.": "Papel de parede definido.",
+    "Web address": "Endereço da web",
+    "What a script can use": "O que um script pode usar",
+    "What it does": "O que faz",
+    "Whatever you set up now is used as it is. Save it as a preset to come back to it.": "O que você configurar agora é usado como está. Salve como predefinição para voltar a ele.",
+    "Wheel down": "Roda para baixo",
+    "Wheel steps the D-pad": "Roda percorre o direcional",
+    "Wheel up": "Roda para cima",
+    "You have not saved a preset yet.": "Você ainda não salvou nenhuma predefinição.",
+    "Your CSS": "Seu CSS",
+    "Your keys, mouse and custom controls match this preset.": "Suas teclas, mouse e comandos personalizados correspondem a esta predefinição.",
+    "Your presets": "Suas predefinições",
+    "changed since it was loaded": "alterado desde que foi carregado",
+    "copy": "cópia",
+    "custom controls": "comandos personalizados",
+    "keys": "teclas",
+    "line {line}": "linha {line}",
+    "look": "visual",
+    "mouse look": "olhar com o mouse",
+    "scripts": "scripts"
   },
   "ar": {
     "Touchpad": "لوحة اللمس",
@@ -2540,7 +2919,221 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "Together": "معًا",
     "Separately": "كل زر على حدة",
     "Reset": "إعادة ضبط",
-    "Reset the selected control": "إعادة ضبط عنصر التحكم المحدد"
+    "Reset the selected control": "إعادة ضبط عنصر التحكم المحدد",
+    "(changed)": "(معدَّل)",
+    "+ Add a control": "+ إضافة عنصر تحكم",
+    "1 is straight. Higher: small movements stay gentle, fast ones turn quickly.": "القيمة 1 خطية. كلما زادت بقيت الحركات الصغيرة هادئة وصارت الحركات السريعة أسرع.",
+    "A picture, a GIF or a video file (.mp4, .webm). Some sites don't allow other pages to use their files.": "صورة أو GIF أو ملف فيديو (.mp4 أو .webm). بعض المواقع لا تسمح لصفحات أخرى باستخدام ملفاتها.",
+    "A preset remembers your keys, mouse settings, custom controls and, if you like, the look of the page. Switch between games in one tap.": "يحفظ الإعداد المسبق مفاتيحك وإعدادات الماوس وعناصر التحكم المخصصة، ومظهر الصفحة إن أردت. انتقل بين الألعاب بلمسة واحدة.",
+    "A rule listens for one key or mouse button and presses controls for you. The key still does whatever the Keyboard page says too: clear it there if it should only do this.": "تنتظر القاعدة مفتاحًا أو زر ماوس واحدًا وتضغط عناصر التحكم نيابةً عنك. يبقى المفتاح يؤدي أيضًا ما تحدده صفحة لوحة المفاتيح: امسحه هناك إن أردته لهذه القاعدة فقط.",
+    "A soft glow around the controller screen. 0 turns it off.": "توهج ناعم حول شاشة يد التحكم. القيمة 0 تعطّله.",
+    "Add a rule": "إضافة قاعدة",
+    "Add a script": "إضافة سكربت",
+    "Also behind the controller": "خلف يد التحكم أيضًا",
+    "Also light a linked controller": "إضاءة يد تحكم مرتبطة أيضًا",
+    "Also store the theme, light bar, custom CSS and a wallpaper colour or web address. A wallpaper file from this device is never included.": "يحفظ أيضًا السمة وشريط الإضاءة وCSS المخصص ولون الخلفية أو عنوانها على الويب. لا يُضمَّن أبدًا ملف خلفية من هذا الجهاز.",
+    "Angle": "الزاوية",
+    "Appearance": "المظهر",
+    "Auto-clicker on left click": "نقر تلقائي عند النقر الأيسر",
+    "Automatic": "تلقائي",
+    "Behind every screen. A picture, a GIF, a video, an address on the web, a colour or a gradient.": "خلف كل الشاشات. صورة أو GIF أو فيديو أو عنوان على الويب أو لون أو تدرّج.",
+    "Blossom": "زهر",
+    "Blur": "التمويه",
+    "Breathing": "تنفّس",
+    "Brightness": "السطوع",
+    "Capture key": "مفتاح الالتقاط",
+    "Capture on click": "الالتقاط عند النقر",
+    "Capture or release the mouse": "التقاط الماوس أو تحريره",
+    "Capture the mouse": "التقاط الماوس",
+    "Choose a file": "اختيار ملف",
+    "Choose a video.": "اختر مقطع فيديو.",
+    "Choose an image or a video.": "اختر صورة أو مقطع فيديو.",
+    "Choose an image.": "اختر صورة.",
+    "Choose another file": "اختيار ملف آخر",
+    "Click here or press {key} to capture the mouse": "انقر هنا أو اضغط {key} لالتقاط الماوس",
+    "Clicking the empty part of the controller screen captures the mouse.": "النقر على الجزء الفارغ من شاشة يد التحكم يلتقط الماوس.",
+    "Colour": "اللون",
+    "Colour mode": "وضع الألوان",
+    "Copy": "نسخ",
+    "Crimson": "قرمزي",
+    "Custom CSS": "CSS مخصص",
+    "Custom colour": "لون مخصص",
+    "Custom controls": "عناصر تحكم مخصصة",
+    "Dark": "داكن",
+    "Dark, light, or follow this device's setting.": "داكن أو فاتح أو اتباع إعداد هذا الجهاز.",
+    "Darken (or lighten, in the light theme) so the controls stay easy to read.": "تعتيم (أو تفتيح في السمة الفاتحة) لتبقى عناصر التحكم سهلة القراءة.",
+    "Daylight": "ضوء النهار",
+    "Default": "افتراضي",
+    "Delete": "حذف",
+    "Delete “{name}”?": "حذف «{name}»؟",
+    "Dim": "التعتيم",
+    "Draw a circle with the right stick": "رسم دائرة بالعصا اليمنى",
+    "Export": "تصدير",
+    "Export all": "تصدير الكل",
+    "Fade between two colours": "تدرّج بين لونين",
+    "File": "الملف",
+    "Fill the screen": "ملء الشاشة",
+    "First colour": "اللون الأول",
+    "Fit": "الملاءمة",
+    "Flash when you press a button": "وميض عند الضغط على زر",
+    "Follow the PS4": "اتباع PS4",
+    "Forest": "غابة",
+    "Games see a stick as speed: the further it is pushed, the faster the view turns. The touchpad option moves a finger across the pad.": "تعدّ الألعاب العصا سرعةً: كلما دُفعت أكثر دارت الرؤية أسرع. خيار لوحة اللمس يحرّك إصبعًا على اللوحة.",
+    "Give the preset a name first.": "أعطِ الإعداد المسبق اسمًا أولًا.",
+    "Gradient": "تدرّج",
+    "Graphite": "جرافيت",
+    "Hold: while the trigger is held": "إمساك: طالما المفتاح مضغوط",
+    "Import a file": "استيراد ملف",
+    "Imported {count}.": "تم استيراد {count}.",
+    "Imported {count}. Scripts in them are switched off until you turn them on.": "تم استيراد {count}. تبقى السكربتات فيها معطّلة إلى أن تفعّلها.",
+    "In the controller screen, click the screen or press {key} to capture the mouse. Esc lets go.": "في شاشة يد التحكم، انقر الشاشة أو اضغط {key} لالتقاط الماوس. يحرّره Esc.",
+    "In the controller screen, these keys step through the presets above. The Options menu (☰) has a list too.": "في شاشة يد التحكم تتنقل هذه المفاتيح بين الإعدادات المسبقة أعلاه. وفي قائمة الخيارات (☰) قائمة بها أيضًا.",
+    "Include the look": "تضمين المظهر",
+    "Insert an example…": "إدراج مثال…",
+    "Invert up and down": "عكس الأعلى والأسفل",
+    "Left click": "النقر الأيسر",
+    "Left stick (move)": "العصا اليسرى (حركة)",
+    "Light": "فاتح",
+    "Light bar": "شريط الإضاءة",
+    "Light bar turns red while aiming": "يتحول شريط الإضاءة إلى الأحمر أثناء التصويب",
+    "Line {line}: {message}": "السطر {line}: {message}",
+    "Macro: play a sequence": "ماكرو: تشغيل تسلسل",
+    "Make a key or mouse button do more than one thing: hold several buttons, toggle, rapid-fire or play a macro. Or write a script for full control.": "اجعل مفتاحًا أو زر ماوس يفعل أكثر من شيء: إمساك عدة أزرار أو تبديلًا أو إطلاقًا سريعًا أو تشغيل ماكرو. أو اكتب سكربتًا لتحكم كامل.",
+    "Many games ignore a stick that is barely moved. Raise this until the smallest mouse movement still turns the view.": "تتجاهل ألعاب كثيرة عصا لم تُحرَّك إلا قليلًا. ارفع هذه القيمة حتى تُدير أصغر حركة للماوس الرؤية.",
+    "Middle click": "النقر الأوسط",
+    "Midnight": "منتصف الليل",
+    "Mouse": "الماوس",
+    "Mouse back": "زر الماوس للخلف",
+    "Mouse buttons and wheel": "أزرار الماوس وعجلته",
+    "Mouse captured · Esc or {key} to release": "الماوس ملتقَط · Esc أو {key} للتحرير",
+    "Mouse forward": "زر الماوس للأمام",
+    "Mouse look": "التحكم بالنظر بالماوس",
+    "Mouse movement drives": "حركة الماوس تتحكم في",
+    "Name this rule": "سمِّ هذه القاعدة",
+    "Name this script": "سمِّ هذا السكربت",
+    "Name, like GTA V": "الاسم، مثل GTA V",
+    "New name": "الاسم الجديد",
+    "Next preset": "الإعداد المسبق التالي",
+    "No file chosen.": "لم يُختر ملف.",
+    "No preset": "بلا إعداد مسبق",
+    "No preset in use": "لا إعداد مسبق قيد الاستخدام",
+    "Nothing chosen yet.": "لم يُختر شيء بعد.",
+    "Now": "الآن",
+    "Ocean": "محيط",
+    "On": "مفعّل",
+    "On the keyboard layout, choose a control, press its key button, then click a mouse button or scroll the wheel on the box that appears. Mouse buttons work while the mouse is captured.": "في تخطيط لوحة المفاتيح اختر عنصر تحكم واضغط زر مفتاحه، ثم انقر زر ماوس أو مرّر العجلة على المربع الذي يظهر. تعمل أزرار الماوس طالما الماوس ملتقَط.",
+    "One step per line: press CROSS+R1 80 holds both for 80 ms, wait 120 pauses. # starts a note.": "خطوة واحدة في كل سطر: press CROSS+R1 80 تضغط الاثنين 80 ملّي ثانية، وwait 120 تتوقف. تبدأ # ملاحظة.",
+    "Open the keyboard layout": "فتح تخطيط لوحة المفاتيح",
+    "Or click here with a mouse button, or scroll the wheel": "أو انقر هنا بزر ماوس، أو مرّر العجلة",
+    "Picture or GIF from this device": "صورة أو GIF من هذا الجهاز",
+    "Picture or video from a web address": "صورة أو فيديو من عنوان ويب",
+    "Preset": "الإعداد المسبق",
+    "Preset: {name}": "الإعداد المسبق: {name}",
+    "Presets": "الإعدادات المسبقة",
+    "Press Update on a preset below to keep what you changed.": "اضغط «تحديث» على أحد الإعدادات المسبقة أدناه للاحتفاظ بتغييراتك.",
+    "Press a key or click…": "اضغط مفتاحًا أو انقر…",
+    "Pressed in the controller screen.": "يُضغط في شاشة يد التحكم.",
+    "Presses": "يضغط",
+    "Presses per second": "ضغطات في الثانية",
+    "Previous preset": "الإعداد المسبق السابق",
+    "Put the theme, wallpaper, light bar and custom CSS back to how they started?": "هل تريد إعادة السمة والخلفية وشريط الإضاءة وCSS المخصص إلى حالتها الأولى؟",
+    "Rainbow": "قوس قزح",
+    "Rapid fire: tap over and over while held": "إطلاق سريع: ضغطات متكررة طالما المفتاح مضغوط",
+    "Release the mouse": "تحرير الماوس",
+    "Reload": "إعادة تحميل",
+    "Rename": "إعادة تسمية",
+    "Repeat while the trigger is held": "تكرار طالما المفتاح مضغوط",
+    "Replace this script with the example?": "هل تريد استبدال هذا السكربت بالمثال؟",
+    "Replace “{name}” with your current keys, mouse and custom controls?": "هل تريد استبدال «{name}» بمفاتيحك وإعدادات الماوس وعناصر التحكم المخصصة الحالية؟",
+    "Reset the look": "إعادة ضبط المظهر",
+    "Response curve": "منحنى الاستجابة",
+    "Restart": "إعادة التشغيل",
+    "Right click": "النقر الأيمن",
+    "Right stick (look)": "العصا اليمنى (نظر)",
+    "Rules": "القواعد",
+    "Running": "قيد التشغيل",
+    "Runs scripts": "تشغّل سكربتات",
+    "Safe mode is on, so scripts and custom CSS are off.": "الوضع الآمن مفعّل، لذلك السكربتات وCSS المخصص معطّلة.",
+    "Save as a new preset": "حفظ كإعداد مسبق جديد",
+    "Save what you have now": "احفظ ما لديك الآن",
+    "Saved: {name}": "تم الحفظ: {name}",
+    "Screen-edge glow": "توهج حافة الشاشة",
+    "Scripts": "السكربتات",
+    "Scripts are small JavaScript programs for anything rules cannot do. They run in a sandbox with no network and no access to this page, but only switch on ones you wrote or trust.": "السكربتات برامج JavaScript صغيرة لما لا تستطيع القواعد فعله. تعمل في بيئة معزولة بلا شبكة وبلا وصول إلى هذه الصفحة، لكن لا تفعّل إلا ما كتبته أو تثق به.",
+    "Second colour": "اللون الثاني",
+    "Send this colour to a DualShock 4 or DualSense linked under Experimental.": "يرسل هذا اللون إلى DualShock 4 أو DualSense مرتبط من قسم التجريبي.",
+    "Sensitivity, side to side": "الحساسية، يمينًا ويسارًا",
+    "Sensitivity, up and down": "الحساسية، أعلى وأسفل",
+    "Shift toggles sprint (L3)": "Shift يبدّل الركض (L3)",
+    "Show all of it": "إظهارها كاملة",
+    "Show the strip": "إظهار الشريط",
+    "Show the wallpaper on the controller screen too.": "إظهار الخلفية في شاشة يد التحكم أيضًا.",
+    "Skip the dead zone": "تجاوز المنطقة الميتة",
+    "Smoothing": "التنعيم",
+    "Softens jitter. Too much feels floaty.": "يخفف الارتعاش. الإفراط فيه يعطي إحساسًا بالطفو.",
+    "Solid colour": "لون ثابت",
+    "Speed": "السرعة",
+    "Starter": "جاهز",
+    "Starting": "جارٍ البدء",
+    "Stopped: error": "متوقف: خطأ",
+    "Stretch": "تمديد",
+    "Strip thickness": "سماكة الشريط",
+    "Style anything on the page with your own CSS. It runs only on this device. If a style makes the page hard to use, open the page with ?safe added to its address.": "نسّق أي شيء في الصفحة بـ CSS الخاص بك. يعمل على هذا الجهاز فقط. إن جعل تنسيق ما الصفحة صعبة الاستخدام فافتحها بإضافة ?safe إلى عنوانها.",
+    "Sunset": "غروب",
+    "Switch while playing": "التبديل أثناء اللعب",
+    "That file could not be read.": "تعذرت قراءة هذا الملف.",
+    "That file is not valid JSON.": "هذا الملف ليس JSON صالحًا.",
+    "That file is too big.": "هذا الملف كبير جدًا.",
+    "That image is over 40 MB.": "هذه الصورة أكبر من 40 ميغابايت.",
+    "That is the most presets this page keeps. Delete one first.": "هذا أقصى عدد من الإعدادات المسبقة تحتفظ به الصفحة. احذف واحدًا أولًا.",
+    "That is the most rules this page keeps.": "هذا أقصى عدد من القواعد تحتفظ به الصفحة.",
+    "That is the most scripts this page keeps.": "هذا أقصى عدد من السكربتات تحتفظ به الصفحة.",
+    "That video is over 80 MB.": "هذا الفيديو أكبر من 80 ميغابايت.",
+    "The bar along the top of the touchpad.": "الشريط على طول أعلى لوحة اللمس.",
+    "The browser did not let the mouse be captured. Click the page, then try again.": "لم يسمح المتصفح بالتقاط الماوس. انقر الصفحة ثم أعد المحاولة.",
+    "The glowing strip on the touchpad and the glow around the screen. The PS4 still decides its controller's real light; this is what this page shows, plus a linked controller if you like.": "الشريط المتوهج على لوحة اللمس والتوهج حول الشاشة. يبقى PS4 هو من يحدد الضوء الفعلي ليد التحكم؛ هذا ما تعرضه الصفحة، ويد تحكم مرتبطة إن أردت.",
+    "The script stopped answering and was switched off.": "توقف السكربت عن الاستجابة فتم تعطيله.",
+    "The wallpaper could not be loaded.": "تعذّر تحميل الخلفية.",
+    "The wallpaper file is no longer on this device.": "ملف الخلفية لم يعد موجودًا على هذا الجهاز.",
+    "Theme": "السمة",
+    "Theme, wallpaper and the controller's light bar. Saved on this phone or computer only.": "السمة والخلفية وشريط إضاءة يد التحكم. تُحفظ على هذا الهاتف أو الحاسوب فقط.",
+    "There is no preset in that file.": "لا يوجد إعداد مسبق في هذا الملف.",
+    "This browser cannot capture the mouse, so mouse movement is not available here. Mouse buttons on the Keyboard page need it too.": "لا يستطيع هذا المتصفح التقاط الماوس، لذا حركة الماوس غير متاحة هنا. وأزرار الماوس في صفحة لوحة المفاتيح تحتاج إليه أيضًا.",
+    "This macro is too long": "هذا الماكرو طويل جدًا",
+    "Time must be 0 to 60000 ms": "يجب أن يكون الزمن من 0 إلى 60000 ملّي ثانية",
+    "Toggle: press once to hold, again to let go": "تبديل: اضغط مرة للإمساك ومرة أخرى للتحرير",
+    "Trigger": "مفتاح التشغيل",
+    "Unknown control": "عنصر تحكم غير معروف",
+    "Unknown step": "خطوة غير معروفة",
+    "Update": "تحديث",
+    "Updated: {name}": "تم التحديث: {name}",
+    "Use": "استخدام",
+    "Use a mouse on a computer: moving it can steer a stick or the touchpad, and its buttons and wheel can be bound to controls on the Keyboard page.": "استخدم ماوسًا على الحاسوب: يمكن لحركته أن تقود عصا أو لوحة اللمس، ويمكن ربط أزراره وعجلته بعناصر تحكم في صفحة لوحة المفاتيح.",
+    "Use an address that starts with http:// or https://": "استخدم عنوانًا يبدأ بـ http:// أو https://",
+    "Use the mouse as a controller": "استخدام الماوس كيد تحكم",
+    "Video from this device": "فيديو من هذا الجهاز",
+    "Wallpaper": "الخلفية",
+    "Wallpaper set for this visit only: this browser won't keep files.": "تم تعيين الخلفية لهذه الزيارة فقط: هذا المتصفح لا يحتفظ بالملفات.",
+    "Wallpaper set.": "تم تعيين الخلفية.",
+    "Web address": "عنوان الويب",
+    "What a script can use": "ما يستطيع السكربت استخدامه",
+    "What it does": "ما تفعله",
+    "Whatever you set up now is used as it is. Save it as a preset to come back to it.": "ما تضبطه الآن يُستخدم كما هو. احفظه كإعداد مسبق لتعود إليه.",
+    "Wheel down": "العجلة للأسفل",
+    "Wheel steps the D-pad": "العجلة تحرّك أزرار الاتجاه",
+    "Wheel up": "العجلة للأعلى",
+    "You have not saved a preset yet.": "لم تحفظ إعدادًا مسبقًا بعد.",
+    "Your CSS": "CSS الخاص بك",
+    "Your keys, mouse and custom controls match this preset.": "مفاتيحك والماوس وعناصر التحكم المخصصة تطابق هذا الإعداد المسبق.",
+    "Your presets": "إعداداتك المسبقة",
+    "changed since it was loaded": "تغيّر منذ تحميله",
+    "copy": "نسخة",
+    "custom controls": "عناصر تحكم مخصصة",
+    "keys": "مفاتيح",
+    "line {line}": "السطر {line}",
+    "look": "المظهر",
+    "mouse look": "نظر بالماوس",
+    "scripts": "سكربتات"
   }
 };
     let saved = 'auto';
@@ -2939,15 +3532,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     const screenSource = blankSource(-1);
     const keySource = blankSource(-1);
+    // Rules and scripts, and the mouse, each report as their own source; they always drive the opened pad.
+    const followsPad = src => { Object.defineProperty(src, 'pad', { get: () => primaryPad, set() {}, enumerable: true, configurable: true }); return src; };
+    const studioSource = followsPad(blankSource(-1));
+    const mouseSource = followsPad(blankSource(-1));
     const gamepadSources = new Map(); // gamepad index -> source
     let primaryPad = -1;              // the pad opened in the controller view
 
     function allSources() {
-      return [screenSource, keySource, ...gamepadSources.values()];
+      return [screenSource, keySource, studioSource, mouseSource, ...gamepadSources.values()];
     }
     function resetConnectionInput() {
       stopAllRumble();
-      mapper.cancelCapture(); releaseScreen(); heldKeys.clear();
+      mapper.cancelCapture(); releaseScreen(); heldKeys.clear(); studioReset();
       for (const timer of holdTimers.values()) clearTimeout(timer);
       holdTimers.clear();
       Object.assign(screenSource, blankSource(screenSource.pad)); Object.assign(keySource, blankSource(keySource.pad));
@@ -3850,7 +4447,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const TOUCH_ACTIONS = { T_TL: [0.25, 0.25], T_TR: [0.75, 0.25], T_BL: [0.25, 0.75], T_BR: [0.75, 0.75] };
     const defaultKeys = () => Object.fromEntries(KEY_ACTIONS.map(([action, , code]) => [action, code]));
     function validKey(code) {
-      return typeof code === 'string' && (code === '' || /^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|F([1-9]|1[0-2])|Arrow(Up|Down|Left|Right)|Space|Escape|Backspace|Enter|Tab|Shift(Left|Right)|Bracket(Left|Right)|Semicolon|Quote|Comma|Period|Slash|Backslash|Minus|Equal|Backquote|Delete|Insert|Home|End|PageUp|PageDown|CapsLock|NumLock|Numpad(Add|Subtract|Multiply|Divide|Decimal|Enter))$/.test(code));
+      return typeof code === 'string' && (code === '' || /^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|F([1-9]|1[0-2])|Arrow(Up|Down|Left|Right)|Space|Escape|Backspace|Enter|Tab|Shift(Left|Right)|Bracket(Left|Right)|Semicolon|Quote|Comma|Period|Slash|Backslash|Minus|Equal|Backquote|Delete|Insert|Home|End|PageUp|PageDown|CapsLock|NumLock|Numpad(Add|Subtract|Multiply|Divide|Decimal|Enter)|Mouse[0-4]|Wheel(Up|Down))$/.test(code));
     }
     function loadKeys(saved) {
       const keys = defaultKeys();
@@ -3870,7 +4467,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     function keyLabel(code) {
       if (!code) return '—';
-      const names = { Space: tr("Space"), Escape: 'Esc', Backspace: 'Bksp', Enter: 'Enter', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ShiftLeft: 'Shift', ShiftRight: tr("R Shift"), ControlLeft: 'Ctrl', ControlRight: tr("R Ctrl"), AltLeft: 'Alt', AltRight: 'R Alt', Tab: 'Tab' };
+      const names = { Space: tr("Space"), Escape: 'Esc', Backspace: 'Bksp', Enter: 'Enter', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ShiftLeft: 'Shift', ShiftRight: tr("R Shift"), ControlLeft: 'Ctrl', ControlRight: tr("R Ctrl"), AltLeft: 'Alt', AltRight: 'R Alt', Tab: 'Tab',
+        Mouse0: tr("Left click"), Mouse1: tr("Middle click"), Mouse2: tr("Right click"), Mouse3: tr("Mouse back"), Mouse4: tr("Mouse forward"), WheelUp: tr("Wheel up"), WheelDown: tr("Wheel down") };
       return names[code] || code.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'Num ');
     }
 
@@ -3890,32 +4488,47 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return a && (a.tagName === 'INPUT' && a.type !== 'checkbox' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA');
     }
 
-    window.addEventListener('keydown', e => {
-      if (primaryPad < 0 || padView.hidden || typing() || e.metaKey || e.ctrlKey || e.altKey) return;
-      const action = actionForCode[e.code];
-      if (!action) return;
-      e.preventDefault();
-      if (e.repeat || heldKeys.has(e.code)) return;
-      heldKeys.set(e.code, action);
+    // A key (or a mouse button or wheel notch, named like a key) pressed or let go. True when the keymap uses it.
+    function keyPressCode(code) {
+      const action = actionForCode[code];
+      if (!action) return false;
+      if (heldKeys.has(code)) return true;
+      heldKeys.set(code, action);
       if (STICK_ACTIONS[action]) updateKeySticks();
       else if (TOUCH_ACTIONS[action]) {
         const [fx, fy] = TOUCH_ACTIONS[action];
         const id = touchIdCounter = (touchIdCounter + 1) % 128;
-        keySource.touches = [{ id, x: Math.round(fx * TOUCH_W), y: Math.round(fy * TOUCH_H), code: e.code }];
+        keySource.touches = [{ id, x: Math.round(fx * TOUCH_W), y: Math.round(fy * TOUCH_H), code }];
         press(keySource, B.TOUCH);
       } else press(keySource, B[action]);
-    });
-
-    window.addEventListener('keyup', e => {
-      const action = heldKeys.get(e.code);
-      if (!action) return;
-      heldKeys.delete(e.code);
-      e.preventDefault();
+      return true;
+    }
+    function keyReleaseCode(code) {
+      const action = heldKeys.get(code);
+      if (!action) return false;
+      heldKeys.delete(code);
       if (STICK_ACTIONS[action]) updateKeySticks();
       else if (TOUCH_ACTIONS[action]) {
         release(keySource, B.TOUCH);
-        setTimeout(() => { keySource.touches = keySource.touches.filter(t => t.code !== e.code); }, MIN_HOLD_MS);
+        setTimeout(() => { keySource.touches = keySource.touches.filter(t => t.code !== code); }, MIN_HOLD_MS);
       } else release(keySource, B[action]);
+      return true;
+    }
+
+    window.addEventListener('keydown', e => {
+      if (primaryPad < 0 || padView.hidden || typing() || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (studioHotkey(e)) return;
+      const used = e.repeat ? false : studioKey(e.code, true);
+      if (!actionForCode[e.code]) { if (used || (e.repeat && studioRt.held.has(e.code))) e.preventDefault(); return; }
+      e.preventDefault();
+      if (e.repeat) return;
+      keyPressCode(e.code);
+    });
+
+    window.addEventListener('keyup', e => {
+      const ruled = studioRt.held.has(e.code);
+      if (ruled) studioKey(e.code, false);
+      if (keyReleaseCode(e.code) || ruled) e.preventDefault();
     });
 
     window.addEventListener('blur', () => {
@@ -3923,6 +4536,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       mapper.keysDown.clear();
       heldKeys.clear();
       Object.assign(keySource, blankSource(keySource.pad));
+      studioReset();
     });
 
     // ---------------------------------------------------------------- gamepads
@@ -4559,6 +5173,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           rows.appendChild(row);
         }
         panel.appendChild(rows);
+        if (this.listenKey) {
+          // A mouse has no key code to press: click or scroll on this box instead.
+          const zone = el('div', 'mouse-capture', tr("Or click here with a mouse button, or scroll the wheel"));
+          zone.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); if (e.button <= 4) this.assignKey('Mouse' + e.button); });
+          zone.addEventListener('wheel', e => { e.preventDefault(); if (e.deltaY) this.assignKey(e.deltaY < 0 ? 'WheelUp' : 'WheelDown'); }, { passive: false });
+          zone.addEventListener('contextmenu', e => e.preventDefault());
+          panel.appendChild(zone);
+        }
         panel.appendChild(el('p', 'hint', tr("A key drives one control: choosing it here takes it from wherever it was.")));
       },
 
@@ -4569,13 +5191,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
         e.preventDefault(); e.stopPropagation();
         if (e.ctrlKey || e.altKey || e.metaKey || !e.code || !validKey(e.code)) return this.status(tr("That key can't be used. Choose one without Ctrl, Alt or the Windows key."));
+        this.assignKey(e.code);
+      },
+
+      // Gives the control being listened for this key, mouse button or wheel notch.
+      assignKey(code) {
+        if (!this.listenKey) return;
         const { action } = this.listenKey;
-        const taken = Object.keys(this.draft).filter(other => other !== action && this.draft[other] === e.code);
+        const taken = Object.keys(this.draft).filter(other => other !== action && this.draft[other] === code);
         for (const other of taken) this.draft[other] = '';
-        this.draft[action] = e.code;
+        this.draft[action] = code;
         this.listenKey = null;
         this.changed();
-        this.status(tr(taken.length ? '{action} is {input}, taken from {others}.' : '{action} is {input}.', { action: KEY_ACTION_LABEL[action], input: keyLabel(e.code), others: taken.map(a => KEY_ACTION_LABEL[a]).join(', ') }));
+        this.status(tr(taken.length ? '{action} is {input}, taken from {others}.' : '{action} is {input}.', { action: KEY_ACTION_LABEL[action], input: keyLabel(code), others: taken.map(a => KEY_ACTION_LABEL[a]).join(', ') }));
       },
 
       // A gamepad control: what drives it, Change, and how it responds.
@@ -5698,6 +6326,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       padShown.buttons = -1;
       padShown.stick.L = padShown.stick.R = '';
       renderPadLabel();
+      applyLed();
+      mouseHudRefresh();
       sendClaim();
       renderPads();
     }
@@ -5707,6 +6337,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       releaseScreen();
       heldKeys.clear();
       Object.assign(keySource, blankSource(-1));
+      studioReset();
       if (primaryPad >= 0) {
         const stillUsed = [...gamepadSources.values()].some(src => src.pad === primaryPad);
         if (!stillUsed) releasePad(primaryPad);
@@ -5719,6 +6350,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       document.title = 'Control4Free';
       history.replaceState(null, '', updateQuery('pad', null));
       document.documentElement.style.removeProperty('--accent');
+      mouseHudRefresh();
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       sendClaim();
       renderPads();
@@ -5763,6 +6395,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     // Options menu
     function openMenu() {
+      menuPresetRefresh(); mouseHudRefresh();
       document.body.classList.add('menu-open');
       $('#optionsMenu').classList.add('open');
     }
@@ -6093,7 +6726,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const pad = src ? src.pad : -1;
       const r = pad >= 0 && rumble[pad] ? rumble[pad] : { large: 0, small: 0 };
       link.motors = [r.large, r.small];
-      link.color = pad >= 0 && status[pad] && Array.isArray(status[pad].color) ? status[pad].color.slice(0, 3) : [0, 0, 64];
+      link.color = ledHid(pad >= 0 && status[pad] && Array.isArray(status[pad].color) ? status[pad].color.slice(0, 3) : [0, 0, 64]);
       // A DualSense vibrates the trigger being pulled [left, right, hertz]: as
       // strongly as the stronger motor, slow for the large one, quick for the small.
       const side = experiments.triggers && link.model === 'dualsense' && src ? src.pulled : -1;
@@ -6434,6 +7067,1422 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       toast(tr("Motion recentered"));
     });
 
+    // ================================================================ Studio: presets, mouse, custom controls, appearance
+
+    // Pure logic first: no DOM, storage or network, so tests can run it on its own.
+    // studio:pure begin
+    const Studio = ((validKey, ACTIONS, defaultKeys) => {
+      const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+      const num = (v, lo, hi, fallback) => typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback;
+      const pick = (v, list, fallback) => list.includes(v) ? v : fallback;
+      const hex = (v, fallback) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : fallback;
+      const text = (v, max, fallback = '') => typeof v === 'string' ? v.slice(0, max) : fallback;
+      const flag = (v, fallback) => typeof v === 'boolean' ? v : fallback;
+      const ID = /^[A-Za-z0-9_-]{1,40}$/;
+      const uniqueId = (v, taken, prefix) => {
+        let id = typeof v === 'string' && ID.test(v) ? v : '';
+        while (!id || taken.has(id)) id = prefix + Math.random().toString(36).slice(2, 8);
+        taken.add(id);
+        return id;
+      };
+
+      // ---- mouse
+      const MOUSE_TARGETS = ['rs', 'ls', 'touch'];
+      const MOUSE_DEFAULTS = { enabled: false, target: 'rs', sensX: 10, sensY: 10, invertY: false, curve: 1.3, smooth: 0.3, anti: 0.08, autoCapture: true };
+      function sanitizeMouse(m) {
+        const o = isObj(m) ? m : {};
+        const d = MOUSE_DEFAULTS;
+        return { enabled: flag(o.enabled, d.enabled), target: pick(o.target, MOUSE_TARGETS, d.target),
+          sensX: num(o.sensX, 1, 40, d.sensX), sensY: num(o.sensY, 1, 40, d.sensY), invertY: flag(o.invertY, d.invertY),
+          curve: num(o.curve, 1, 3, d.curve), smooth: num(o.smooth, 0, 0.9, d.smooth), anti: num(o.anti, 0, 0.5, d.anti),
+          autoCapture: flag(o.autoCapture, d.autoCapture) };
+      }
+      // Movement since the last frame (counts) -> a stick deflection from -1 to 1.
+      // `sens` 10 reaches full tilt at one count per millisecond.
+      function mouseAxis(counts, dt, sens, curve, anti) {
+        if (!counts || !Number.isFinite(counts)) return 0;
+        const raw = Math.max(-1, Math.min(1, counts / Math.max(1, Math.min(dt, 100)) * sens / 10));
+        const a = Math.abs(raw);
+        if (!a) return 0;
+        const shaped = Math.pow(a, curve);
+        return Math.sign(raw) * Math.min(1, anti + (1 - anti) * shaped);
+      }
+      // Exponential smoothing that behaves the same at any frame rate; a tiny leftover snaps to centre.
+      function smoothStep(prev, target, smooth, dt) {
+        const keep = smooth <= 0 ? 0 : Math.pow(smooth, Math.max(0, dt) / 16.67);
+        const v = prev * keep + target * (1 - keep);
+        return Math.abs(v) < 0.015 && !target ? 0 : v;
+      }
+      const stickByte = v => Math.round(Math.max(0, Math.min(255, 128 + v * (v < 0 ? 128 : 127))));
+
+      // ---- custom controls (rules)
+      const RULE_MODES = ['hold', 'toggle', 'turbo', 'macro'];
+      function sanitizeRule(r, taken) {
+        if (!isObj(r) || !RULE_MODES.includes(r.mode)) return null;
+        return { id: uniqueId(r.id, taken, 'r'), name: text(r.name, 60), enabled: r.enabled !== false,
+          trigger: typeof r.trigger === 'string' && r.trigger && validKey(r.trigger) ? r.trigger : '',
+          mode: r.mode,
+          outputs: Array.isArray(r.outputs) ? [...new Set(r.outputs.filter(a => ACTIONS.includes(a)))].slice(0, 12) : [],
+          rate: num(r.rate, 1, 30, 12), macro: text(r.macro, 4000), loop: r.loop === true };
+      }
+      function sanitizeRules(list) {
+        const taken = new Set();
+        return (Array.isArray(list) ? list : []).slice(0, 50).map(r => sanitizeRule(r, taken)).filter(Boolean);
+      }
+      // One step per line:  press CROSS+R1 80   |   wait 120   |   # comment
+      function parseMacro(source) {
+        const steps = [];
+        let total = 0;
+        const lines = String(source || '').split(/\r?\n/);
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].replace(/#.*$/, '').trim();
+          if (!line) continue;
+          const [cmd, a, b] = line.split(/\s+/);
+          const fail = message => ({ steps: [], error: message, line: i + 1 });
+          const ms = (v, fallback) => {
+            if (v === undefined) return fallback;
+            return /^\d{1,5}$/.test(v) && +v <= 60000 ? +v : NaN;
+          };
+          if (/^(press|hold)$/i.test(cmd)) {
+            const actions = String(a || '').toUpperCase().split('+').filter(Boolean);
+            if (!actions.length || !actions.every(x => ACTIONS.includes(x))) return fail('Unknown control');
+            const d = ms(b, 50);
+            if (Number.isNaN(d)) return fail('Time must be 0 to 60000 ms');
+            steps.push({ t: 'press', actions, ms: d }); total += d;
+          } else if (/^(wait|sleep)$/i.test(cmd)) {
+            const d = ms(a, NaN);
+            if (Number.isNaN(d)) return fail('Time must be 0 to 60000 ms');
+            steps.push({ t: 'wait', ms: d }); total += d;
+          } else return fail('Unknown step');
+          if (steps.length > 200 || total > 300000) return fail('This macro is too long');
+        }
+        return { steps, error: '', line: 0 };
+      }
+
+      // ---- scripts
+      function sanitizeScripts(list, importing) {
+        const taken = new Set();
+        return (Array.isArray(list) ? list : []).slice(0, 20).filter(isObj).map(s => ({
+          id: uniqueId(s.id, taken, 's'), name: text(s.name, 60), code: text(s.code, 40000),
+          // Code that arrived from a file never starts by itself.
+          enabled: importing ? false : s.enabled === true }));
+      }
+
+      // ---- looks
+      const THEMES = ['dark', 'light', 'auto'];
+      const WP_TYPES = ['default', 'color', 'gradient', 'url', 'image', 'video'];
+      const LED_MODES = ['follow', 'solid', 'rainbow', 'breathe', 'fade', 'react'];
+      const LOOK_DEFAULTS = {
+        theme: 'dark',
+        wp: { type: 'default', color: '#0b1b3a', g1: '#0b3f9c', g2: '#04194a', angle: 165, url: '', dim: 0.25, blur: 0, fit: 'cover', pad: true, media: null },
+        css: '',
+        led: { mode: 'follow', c1: '#3a8cff', c2: '#ff3d7f', speed: 4, bright: 1, thick: 1, edge: 0, strip: true, hid: false },
+      };
+      function sanitizeLook(look) {
+        const o = isObj(look) ? look : {}, w = isObj(o.wp) ? o.wp : {}, l = isObj(o.led) ? o.led : {};
+        const d = LOOK_DEFAULTS;
+        const url = typeof w.url === 'string' && /^https?:\/\/[^\s"'()<>\\]{1,1000}$/i.test(w.url.trim()) ? w.url.trim() : '';
+        let type = pick(w.type, WP_TYPES, d.wp.type);
+        if (type === 'url' && !url) type = 'default';
+        const media = isObj(w.media) && ['image', 'video'].includes(w.media.kind) ? { kind: w.media.kind, name: text(w.media.name, 120) } : null;
+        if ((type === 'image' || type === 'video') && !media) type = 'default';
+        return {
+          theme: pick(o.theme, THEMES, d.theme),
+          wp: { type, color: hex(w.color, d.wp.color), g1: hex(w.g1, d.wp.g1), g2: hex(w.g2, d.wp.g2), angle: Math.round(num(w.angle, 0, 360, d.wp.angle)),
+            url, dim: num(w.dim, 0, 0.85, d.wp.dim), blur: Math.round(num(w.blur, 0, 24, d.wp.blur)), fit: pick(w.fit, ['cover', 'contain', 'fill'], d.wp.fit),
+            pad: flag(w.pad, d.wp.pad), media },
+          css: text(o.css, 20000),
+          led: { mode: pick(l.mode, LED_MODES, d.led.mode), c1: hex(l.c1, d.led.c1), c2: hex(l.c2, d.led.c2), speed: num(l.speed, 1, 10, d.led.speed),
+            bright: num(l.bright, 0.15, 1, d.led.bright), thick: num(l.thick, 0.5, 3, d.led.thick), edge: num(l.edge, 0, 1, d.led.edge),
+            strip: flag(l.strip, d.led.strip), hid: flag(l.hid, d.led.hid) },
+        };
+      }
+      // A preset carries the page's colours and effects, never a wallpaper file from this device.
+      function portableLook(look) {
+        const l = sanitizeLook(look);
+        if (l.wp.type === 'image' || l.wp.type === 'video') { l.wp.type = 'default'; l.wp.media = null; }
+        return l;
+      }
+      const toRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+      const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+      function hsv(h, s, v) {
+        const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+        return [Math.round(f(5) * 255), Math.round(f(3) * 255), Math.round(f(1) * 255)];
+      }
+      // The colour of the light bar at time `t` (ms). `follow` is what the PS4 asked for; `press` is 0..1 after a button.
+      function ledColor(led, follow, t, press) {
+        const c1 = toRgb(led.c1), c2 = toRgb(led.c2), s = led.speed;
+        switch (led.mode) {
+          case 'solid': return c1;
+          case 'rainbow': return hsv((t / 1000 * s * 36) % 360, 1, 1);
+          case 'breathe': { const k = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t / 1000 * s * 0.9)); return c1.map(v => Math.round(v * k)); }
+          case 'fade': return mix(c1, c2, 0.5 + 0.5 * Math.sin(t / 1000 * s * 0.9));
+          case 'react': return mix(c1, [255, 255, 255], Math.max(0, Math.min(1, press || 0)) * 0.85);
+          default: return follow;
+        }
+      }
+      const ledAnimated = led => ['rainbow', 'breathe', 'fade', 'react'].includes(led.mode);
+
+      // ---- presets
+      function sanitizeKeymap(m) {
+        const out = {}, used = new Set(), src = isObj(m) ? m : {};
+        for (const action of ACTIONS) {
+          const code = Object.prototype.hasOwnProperty.call(src, action) ? src[action] : '';
+          out[action] = typeof code === 'string' && code && validKey(code) && !used.has(code) ? code : '';
+          if (out[action]) used.add(out[action]);
+        }
+        return out;
+      }
+      function sanitizePreset(p, importing) {
+        if (!isObj(p)) return null;
+        const name = text(p.name, 60).trim();
+        if (!name) return null;
+        return { v: 1, id: typeof p.id === 'string' && ID.test(p.id) ? p.id : 'p' + Math.random().toString(36).slice(2, 9),
+          name, notes: text(p.notes, 400), builtin: false,
+          keymap: sanitizeKeymap(p.keymap), mouse: sanitizeMouse(p.mouse), rules: sanitizeRules(p.rules),
+          scripts: sanitizeScripts(p.scripts, importing), look: isObj(p.look) ? portableLook(p.look) : null,
+          updated: Number.isFinite(p.updated) ? p.updated : 0 };
+      }
+      // What decides whether the live settings still equal a preset.
+      function fingerprint(p) {
+        return JSON.stringify([p.keymap, p.mouse, p.rules.map(r => [r.name, r.enabled, r.trigger, r.mode, r.outputs, r.rate, r.macro, r.loop]),
+          p.scripts.map(s => [s.name, s.code, s.enabled]), p.look]);
+      }
+
+      // Starting points, not gospel: adjust them to your own game.
+      function starterPresets() {
+        const none = Object.fromEntries(ACTIONS.map(a => [a, '']));
+        const key = map => Object.assign({}, none, map);
+        const wasd = { LS_UP: 'KeyW', LS_LEFT: 'KeyA', LS_DOWN: 'KeyS', LS_RIGHT: 'KeyD', UP: 'ArrowUp', DOWN: 'ArrowDown', LEFT: 'ArrowLeft', RIGHT: 'ArrowRight', OPTIONS: 'KeyO', PS: 'KeyP' };
+        const list = [
+          { id: 'starter-standard', name: 'Standard keyboard', notes: 'The default keys. Mouse control off.',
+            keymap: defaultKeys(), mouse: { enabled: false }, rules: [], scripts: [] },
+          { id: 'starter-gtav', name: 'GTA V (mouse + keyboard)',
+            notes: 'WASD to move, mouse to look, left click R2 (shoot / accelerate), right click L2 (aim / brake). Hold Shift to sprint by rapidly tapping Cross. A starting point: compare it with your game\'s Controls menu.',
+            keymap: key({ ...wasd, R2: 'Mouse0', L2: 'Mouse2', CROSS: 'KeyE', SQUARE: 'Space', TRIANGLE: 'KeyF', CIRCLE: 'KeyR', R1: 'KeyQ', L1: 'Tab', L3: 'KeyC', R3: 'KeyX', TOUCH: 'KeyU' }),
+            mouse: { enabled: true, target: 'rs', sensX: 9, sensY: 7, curve: 1.4, smooth: 0.35, anti: 0.12, autoCapture: true },
+            rules: [{ id: 'gta-sprint', name: 'Sprint (tap Cross quickly)', enabled: true, trigger: 'ShiftLeft', mode: 'turbo', outputs: ['CROSS'], rate: 9 }], scripts: [] },
+          { id: 'starter-detroit', name: 'Detroit: Become Human (mouse + keyboard)',
+            notes: 'WASD to move, mouse to look and flick through gestures, left click Cross, right click Circle. A starting point: adjust to taste.',
+            keymap: key({ ...wasd, CROSS: 'Mouse0', CIRCLE: 'Mouse2', SQUARE: 'KeyQ', TRIANGLE: 'KeyE', L1: 'KeyF', R1: 'KeyR', L2: 'ShiftLeft', R2: 'Space', L3: 'KeyC', R3: 'KeyV',
+              T_TL: 'KeyT', T_TR: 'KeyY', T_BL: 'KeyG', T_BR: 'KeyH', TOUCH: 'KeyU' }),
+            mouse: { enabled: true, target: 'rs', sensX: 12, sensY: 12, curve: 1, smooth: 0.5, anti: 0.18, autoCapture: true }, rules: [], scripts: [] },
+        ];
+        return list.map(p => Object.assign(sanitizePreset(p, false), { builtin: true }));
+      }
+
+      return { MOUSE_DEFAULTS, LOOK_DEFAULTS, MOUSE_TARGETS, LED_MODES, WP_TYPES, THEMES, sanitizeMouse, mouseAxis, smoothStep, stickByte,
+        sanitizeRule, sanitizeRules, parseMacro, sanitizeScripts, sanitizeLook, portableLook, ledColor, ledAnimated, sanitizeKeymap,
+        sanitizePreset, fingerprint, starterPresets, toRgb };
+    })(validKey, KEY_ACTIONS.map(a => a[0]), defaultKeys);
+    // studio:pure end
+
+    // ---------------------------------------------------------------- studio: saved state
+
+    const safeMode = new URLSearchParams(location.search).has('safe'); // ?safe: no custom CSS or wallpaper, in case a look made the page unusable
+    const HOT_DEFAULTS = { capture: 'F2', prev: 'PageUp', next: 'PageDown' };
+    function sanitizeHot(h) {
+      const o = h && typeof h === 'object' ? h : {}, out = {};
+      for (const k of Object.keys(HOT_DEFAULTS)) {
+        const v = o[k];
+        out[k] = typeof v === 'string' && (v === '' || (validKey(v) && !/^(Mouse|Wheel)/.test(v))) ? v : HOT_DEFAULTS[k];
+      }
+      return out;
+    }
+    const studio = {
+      look: Studio.sanitizeLook(store.get('look', {})),
+      mouse: Studio.sanitizeMouse(store.get('mouse', {})),
+      rules: Studio.sanitizeRules(store.get('rules', [])),
+      scripts: Studio.sanitizeScripts(store.get('scripts', []), false),
+      presets: (() => { const list = store.get('presets', []); return (Array.isArray(list) ? list : []).slice(0, 60).map(p => Studio.sanitizePreset(p, false)).filter(Boolean); })(),
+      active: store.get('activePreset', ''),
+      hot: sanitizeHot(store.get('hotkeys', {})),
+    };
+    // A saved script that was left enabled keeps its state; presets saved here are the user's own.
+    const allPresets = () => [...Studio.starterPresets(), ...studio.presets];
+    const saveLook = () => store.set('look', studio.look);
+    const saveMouse = () => store.set('mouse', studio.mouse);
+    const saveRules = () => store.set('rules', studio.rules);
+    const saveScripts = () => store.set('scripts', studio.scripts);
+    const savePresets = () => { store.set('presets', studio.presets); store.set('activePreset', studio.active); };
+    const newId = prefix => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+    // ---------------------------------------------------------------- studio: small form builders
+
+    const UI = {
+      row(label, desc, control, { stack = false } = {}) {
+        const row = el('div', 'row' + (stack ? ' stack' : ''));
+        row.appendChild(el('span', 'row-label', label));
+        if (desc) row.appendChild(el('span', 'row-desc', desc));
+        if (control) { if (stack) row.appendChild(control); else { const box = el('span', 'row-ctl'); box.appendChild(control); row.appendChild(box); } }
+        return row;
+      },
+      check(label, desc, value, onChange) {
+        const row = el('label', 'row');
+        row.appendChild(el('span', 'row-label', label));
+        const input = el('input', 'check'); input.type = 'checkbox'; input.checked = !!value;
+        input.addEventListener('change', () => onChange(input.checked));
+        row.appendChild(input);
+        if (desc) row.appendChild(el('span', 'row-desc', desc));
+        return row;
+      },
+      range(label, desc, value, min, max, step, format, onInput) {
+        const input = el('input', 'rng'); input.type = 'range';
+        Object.assign(input, { min, max, step, value });
+        const out = el('span', 'row-val', format(value));
+        input.addEventListener('input', () => { out.textContent = format(+input.value); onInput(+input.value); });
+        const box = el('span', 'row-ctl'); box.append(input, out);
+        const row = el('div', 'row'); row.appendChild(el('span', 'row-label', label));
+        if (desc) row.appendChild(el('span', 'row-desc', desc));
+        row.appendChild(box);
+        return row;
+      },
+      select(label, desc, options, value, onChange) {
+        const select = el('select', 'field');
+        for (const [v, name] of options) select.appendChild(new Option(name, v));
+        select.value = value;
+        select.addEventListener('change', () => onChange(select.value));
+        return UI.row(label, desc, select);
+      },
+      color(label, desc, value, onInput) {
+        const input = el('input'); input.type = 'color'; input.value = value;
+        input.addEventListener('input', () => onInput(input.value));
+        return UI.row(label, desc, input);
+      },
+      button(label, cls, onClick) {
+        const b = el('button', 'btn' + (cls ? ' ' + cls : ''), label); b.type = 'button';
+        b.addEventListener('click', onClick);
+        return b;
+      },
+      group(title, hint) {
+        const wrap = el('div', 'exp-block');
+        if (title) wrap.appendChild(el('h3', 'exp-title', title));
+        if (hint) wrap.appendChild(el('p', 'hint', hint));
+        const rows = el('div', 'rows');
+        wrap.appendChild(rows);
+        return { wrap, rows };
+      },
+      download(name, data, type = 'application/json') {
+        const url = URL.createObjectURL(new Blob([typeof data === 'string' ? data : JSON.stringify(data, null, 2)], { type }));
+        const a = el('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      },
+      readJson(file, maxBytes = 3e6) {
+        return new Promise((resolve, reject) => {
+          if (!file) return reject(new Error(tr("No file chosen.")));
+          if (file.size > maxBytes) return reject(new Error(tr("That file is too big.")));
+          const r = new FileReader();
+          r.onerror = () => reject(new Error(tr("That file could not be read.")));
+          r.onload = () => { try { resolve(JSON.parse(String(r.result))); } catch (e) { reject(new Error(tr("That file is not valid JSON."))); } };
+          r.readAsText(file);
+        });
+      },
+    };
+
+    // A button that waits for the next key. With `mouse`, a mouse button or a wheel notch counts too.
+    function keyCaptureButton(get, set, { mouse = false } = {}) {
+      const b = el('button', 'key-btn', keyLabel(get())); b.type = 'button';
+      let stopFn = null;
+      const stop = () => { if (stopFn) stopFn(); stopFn = null; b.classList.remove('listening'); b.textContent = keyLabel(get()); };
+      b.addEventListener('click', () => {
+        if (stopFn) return stop();
+        b.classList.add('listening'); b.textContent = mouse ? tr("Press a key or click…") : tr("Press a key…");
+        const done = code => { set(code); stop(); };
+        const onKey = e => {
+          e.preventDefault(); e.stopPropagation();
+          if (e.code === 'Escape') return stop();
+          if (e.ctrlKey || e.altKey || e.metaKey || !e.code || !validKey(e.code)) return;
+          done(e.code);
+        };
+        const onMouse = e => {
+          if (b.contains(e.target)) return;
+          e.preventDefault(); e.stopPropagation();
+          if (e.button > 4) return;
+          // The click that follows must not press whatever lies under the cursor.
+          const swallow = ev => { ev.preventDefault(); ev.stopPropagation(); };
+          window.addEventListener('click', swallow, { capture: true, once: true });
+          setTimeout(() => window.removeEventListener('click', swallow, true), 500);
+          done('Mouse' + e.button);
+        };
+        const onWheel = e => { e.preventDefault(); e.stopPropagation(); if (e.deltaY) done(e.deltaY < 0 ? 'WheelUp' : 'WheelDown'); };
+        const onMenu = e => e.preventDefault();
+        window.addEventListener('keydown', onKey, true);
+        if (mouse) {
+          window.addEventListener('mousedown', onMouse, true);
+          window.addEventListener('wheel', onWheel, { capture: true, passive: false });
+          window.addEventListener('contextmenu', onMenu, true);
+        }
+        stopFn = () => {
+          window.removeEventListener('keydown', onKey, true);
+          window.removeEventListener('mousedown', onMouse, true);
+          window.removeEventListener('wheel', onWheel, true);
+          window.removeEventListener('contextmenu', onMenu, true);
+        };
+      });
+      return b;
+    }
+
+    // ---------------------------------------------------------------- studio: wallpaper media (kept in IndexedDB, not localStorage)
+
+    const mediaStore = (() => {
+      const memory = new Map();
+      let dbPromise = null;
+      const open = () => dbPromise || (dbPromise = new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('no indexedDB'));
+        const r = indexedDB.open('c4f', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('media');
+        r.onsuccess = () => resolve(r.result);
+        r.onerror = () => reject(r.error);
+      }));
+      const run = (mode, fn) => open().then(db => new Promise((resolve, reject) => {
+        const req = fn(db.transaction('media', mode).objectStore('media'));
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      }));
+      return {
+        persistent: true,
+        async get(key) { try { return await run('readonly', s => s.get(key)); } catch (e) { return memory.get(key) || null; } },
+        async put(key, blob) {
+          try { await run('readwrite', s => s.put(blob, key)); memory.delete(key); }
+          catch (e) { memory.set(key, blob); this.persistent = false; }
+        },
+        async del(key) { memory.delete(key); try { await run('readwrite', s => s.delete(key)); } catch (e) { /* nothing stored */ } },
+      };
+    })();
+
+    async function prepareWallpaperFile(file) {
+      if (/^video\//.test(file.type)) {
+        if (file.size > 80e6) throw new Error(tr("That video is over 80 MB."));
+        return { blob: file, media: { kind: 'video', name: file.name } };
+      }
+      if (!/^image\//.test(file.type)) throw new Error(tr("Choose an image or a video."));
+      if (file.size > 40e6) throw new Error(tr("That image is over 40 MB."));
+      // GIFs keep their animation; everything else is shrunk to a sensible size.
+      if (file.type === 'image/gif' || file.type === 'image/svg+xml') return { blob: file, media: { kind: 'image', name: file.name } };
+      try {
+        const bmp = await createImageBitmap(file);
+        const k = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
+        const canvas = el('canvas'); canvas.width = Math.round(bmp.width * k); canvas.height = Math.round(bmp.height * k);
+        canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/webp', 0.88));
+        if (blob && blob.size < file.size) return { blob, media: { kind: 'image', name: file.name } };
+      } catch (e) { /* use the original */ }
+      return { blob: file, media: { kind: 'image', name: file.name } };
+    }
+
+    // ---------------------------------------------------------------- studio: theme, wallpaper, custom CSS, light bar
+
+    const lightQuery = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : { matches: false };
+    function applyTheme() {
+      const t = studio.look.theme;
+      const eff = t === 'auto' ? (lightQuery.matches ? 'light' : 'dark') : t;
+      document.documentElement.dataset.theme = eff;
+      const meta = $('meta[name="theme-color"]');
+      if (meta) meta.content = eff === 'light' ? '#dde6f4' : '#04143a';
+    }
+    if (lightQuery.addEventListener) lightQuery.addEventListener('change', applyTheme);
+
+    let wallpaperUrl = '', wallpaperRun = 0;
+    async function applyWallpaper() {
+      const run = ++wallpaperRun, wp = studio.look.wp, root = $('#wallpaper'), html = document.documentElement;
+      root.textContent = '';
+      if (wallpaperUrl) { URL.revokeObjectURL(wallpaperUrl); wallpaperUrl = ''; }
+      delete html.dataset.wp; delete html.dataset.wpPad;
+      if (safeMode || wp.type === 'default' || (wp.type === 'url' && !wp.url)) return;
+      root.style.setProperty('--wp-bg', 'transparent');
+      root.style.setProperty('--wp-dim', String(wp.dim));
+      root.style.setProperty('--wp-blur', wp.blur + 'px');
+      root.style.setProperty('--wp-zoom', String(1 + wp.blur * 0.006));
+      root.style.setProperty('--wp-fit', wp.fit === 'fill' ? 'fill' : wp.fit);
+      let media = null;
+      if (wp.type === 'color') root.style.setProperty('--wp-bg', wp.color);
+      else if (wp.type === 'gradient') root.style.setProperty('--wp-bg', `linear-gradient(${wp.angle}deg, ${wp.g1}, ${wp.g2})`);
+      else {
+        let src = wp.url, kind = /\.(mp4|webm|ogv|m4v)(\?|#|$)/i.test(wp.url) ? 'video' : 'image';
+        if (wp.type === 'image' || wp.type === 'video') {
+          const blob = await mediaStore.get('wallpaper');
+          if (run !== wallpaperRun) return;
+          if (!blob) { toast(tr("The wallpaper file is no longer on this device.")); return; }
+          src = wallpaperUrl = URL.createObjectURL(blob); kind = wp.type;
+        }
+        media = el(kind === 'video' ? 'video' : 'img', 'wp-media');
+        if (kind === 'video') { Object.assign(media, { muted: true, loop: true, autoplay: true, playsInline: true }); media.setAttribute('muted', ''); }
+        else media.alt = '';
+        media.referrerPolicy = 'no-referrer';
+        media.addEventListener('error', () => toast(tr("The wallpaper could not be loaded.")), { once: true });
+        media.src = src;
+        root.appendChild(media);
+        if (kind === 'video') media.play().catch(() => {});
+      }
+      root.appendChild(el('div', 'wp-dim'));
+      html.dataset.wp = wp.type;
+      if (wp.pad) html.dataset.wpPad = '1';
+    }
+    document.addEventListener('visibilitychange', () => {
+      const v = $('#wallpaper video');
+      if (v) { if (document.hidden) v.pause(); else v.play().catch(() => {}); }
+    });
+
+    function applyCustomCss() {
+      let style = $('#userCss');
+      if (!style) { style = el('style'); style.id = 'userCss'; document.head.appendChild(style); }
+      style.textContent = safeMode ? '' : studio.look.css;
+    }
+
+    // Static parts of the light bar (thickness, strip, edge glow, a fixed colour); animated colours come from ledTick.
+    function applyLedStatic() {
+      const led = studio.look.led, s = padView.style;
+      s.setProperty('--led-thick', String(led.thick));
+      s.setProperty('--led-bright', String(led.bright));
+      padView.dataset.ledStrip = led.strip ? 'on' : 'off';
+      if (led.edge > 0) { padView.dataset.ledEdge = '1'; s.setProperty('--led-edge', String(led.edge)); } else delete padView.dataset.ledEdge;
+      if (led.mode === 'solid') s.setProperty('--led', css(Studio.toRgb(led.c1)));
+      else if (led.mode === 'follow') s.removeProperty('--led');
+    }
+    function applyLed() {
+      applyLedStatic();
+      ledKey = '\0'; // let the next frame decide again between animation, script and static colour
+      renderPadLabel();
+      for (const link of hidLinks.values()) hidUpdate(link);
+    }
+
+    function applyLook() {
+      applyTheme(); applyCustomCss(); applyWallpaper(); applyLed();
+    }
+
+    // Colour schemes: the theme and a wallpaper, in one tap.
+    const LOOK_THEMES = [
+      ['Ocean', 'dark', 'default'],
+      ['Midnight', 'dark', ['#05060d', '#1b1440', 205]],
+      ['Sunset', 'dark', ['#2a0f3f', '#d9483b', 160]],
+      ['Forest', 'dark', ['#04210f', '#1f7a4a', 170]],
+      ['Crimson', 'dark', ['#1a0408', '#8a1530', 150]],
+      ['Graphite', 'dark', ['#0d0e10', '#2a2d33', 180]],
+      ['Daylight', 'light', 'default'],
+      ['Blossom', 'light', ['#fde7ef', '#c9d8ff', 150]],
+    ];
+    function swatchBackground(entry) {
+      const g = entry[2];
+      if (g === 'default') return entry[1] === 'light' ? 'linear-gradient(165deg, #f4f8ff, #bdd3f6)' : 'linear-gradient(165deg, #020f2b, #0b3f9c)';
+      return `linear-gradient(${g[2]}deg, ${g[0]}, ${g[1]})`;
+    }
+
+    const lookUi = { pending: '' }; // a wallpaper kind chosen but no file picked yet
+    function renderLookPage() {
+      const root = $('#lookRoot');
+      root.textContent = '';
+      const look = studio.look, wp = look.wp, led = look.led;
+      const commit = (redraw = false) => { saveLook(); applyLook(); if (redraw) renderLookPage(); };
+
+      // Theme
+      const g1 = UI.group(tr("Theme"));
+      g1.rows.appendChild(UI.select(tr("Colour mode"), tr("Dark, light, or follow this device's setting."),
+        [['dark', tr("Dark")], ['light', tr("Light")], ['auto', tr("Automatic")]], look.theme, v => { look.theme = v; commit(); }));
+      const sw = el('div', 'swatches');
+      for (const entry of LOOK_THEMES) {
+        const [name, mode, g] = entry;
+        const b = el('button', mode === 'light' ? 'swatch swatch-light' : 'swatch'); b.type = 'button';
+        b.style.setProperty('--sw', swatchBackground(entry));
+        b.appendChild(el('span', '', tr(name)));
+        const on = look.theme === mode && (g === 'default' ? wp.type === 'default' : wp.type === 'gradient' && wp.g1 === g[0] && wp.g2 === g[1]);
+        b.setAttribute('aria-pressed', String(on));
+        b.addEventListener('click', () => {
+          look.theme = mode;
+          if (g === 'default') { wp.type = 'default'; wp.media = null; }
+          else Object.assign(wp, { type: 'gradient', g1: g[0], g2: g[1], angle: g[2], dim: 0, media: null });
+          commit(true);
+        });
+        sw.appendChild(b);
+      }
+      g1.rows.appendChild(sw);
+      root.appendChild(g1.wrap);
+
+      // Wallpaper
+      const g2 = UI.group(tr("Wallpaper"), tr("Behind every screen. A picture, a GIF, a video, an address on the web, a colour or a gradient."));
+      g2.rows.appendChild(UI.select(tr("Wallpaper"), '',
+        [['default', tr("Default")], ['color', tr("Solid colour")], ['gradient', tr("Gradient")], ['image', tr("Picture or GIF from this device")], ['video', tr("Video from this device")], ['url', tr("Picture or video from a web address")]],
+        lookUi.pending || wp.type, v => {
+          lookUi.pending = '';
+          if (v === 'image' || v === 'video') { if (!(wp.media && wp.media.kind === v)) { wp.type = 'default'; lookUi.pending = v; } else wp.type = v; }
+          else wp.type = v;
+          commit(true);
+        }));
+      if (wp.type === 'color') g2.rows.appendChild(UI.color(tr("Colour"), '', wp.color, v => { wp.color = v; commit(); }));
+      if (wp.type === 'gradient') {
+        g2.rows.appendChild(UI.color(tr("First colour"), '', wp.g1, v => { wp.g1 = v; commit(); }));
+        g2.rows.appendChild(UI.color(tr("Second colour"), '', wp.g2, v => { wp.g2 = v; commit(); }));
+        g2.rows.appendChild(UI.range(tr("Angle"), '', wp.angle, 0, 360, 5, v => v + '°', v => { wp.angle = v; applyWallpaper(); saveLook(); }));
+      }
+      if (wp.type === 'url') {
+        const input = el('input', 'field'); input.type = 'url'; input.value = wp.url; input.placeholder = 'https://…'; input.spellcheck = false;
+        input.addEventListener('change', () => {
+          const v = input.value.trim();
+          if (v && Studio.sanitizeLook({ wp: { type: 'url', url: v } }).wp.type !== 'url') return toast(tr("Use an address that starts with http:// or https://"));
+          wp.url = v; if (!v) wp.type = 'default'; commit(true);
+        });
+        g2.rows.appendChild(UI.row(tr("Web address"), tr("A picture, a GIF or a video file (.mp4, .webm). Some sites don't allow other pages to use their files."), input, { stack: true }));
+      }
+      if (wp.type === 'image' || wp.type === 'video' || lookUi.pending) {
+        const kind = lookUi.pending || wp.type;
+        const file = el('input'); file.type = 'file'; file.accept = kind === 'video' ? 'video/*' : 'image/*'; file.hidden = true;
+        file.addEventListener('change', async () => {
+          const f = file.files[0]; file.value = '';
+          if (!f) return;
+          try {
+            const { blob, media } = await prepareWallpaperFile(f);
+            if (media.kind !== kind) throw new Error(kind === 'video' ? tr("Choose a video.") : tr("Choose an image."));
+            await mediaStore.put('wallpaper', blob);
+            wp.type = media.kind; wp.media = media; lookUi.pending = '';
+            commit(true);
+            toast(mediaStore.persistent ? tr("Wallpaper set.") : tr("Wallpaper set for this visit only: this browser won't keep files."));
+          } catch (e) { toast(e.message || tr("The wallpaper could not be loaded.")); }
+        });
+        const pickBtn = UI.button(wp.media && wp.type === kind ? tr("Choose another file") : tr("Choose a file"), 'primary', () => file.click());
+        const clear = UI.button(tr("Remove"), '', async () => { await mediaStore.del('wallpaper'); wp.type = 'default'; wp.media = null; lookUi.pending = ''; commit(true); });
+        const box = el('span', 'row-ctl'); box.append(pickBtn, file);
+        if (wp.media) box.appendChild(clear);
+        g2.rows.appendChild(UI.row(tr("File"), wp.media && wp.type === kind ? wp.media.name : tr("Nothing chosen yet."), box));
+      }
+      if (wp.type !== 'default' && !lookUi.pending) {
+        g2.rows.appendChild(UI.range(tr("Dim"), tr("Darken (or lighten, in the light theme) so the controls stay easy to read."), wp.dim, 0, 0.85, 0.05, v => Math.round(v * 100) + '%', v => { wp.dim = v; applyWallpaper(); saveLook(); }));
+        if (['image', 'video', 'url'].includes(wp.type)) {
+          g2.rows.appendChild(UI.range(tr("Blur"), '', wp.blur, 0, 24, 1, v => v + ' px', v => { wp.blur = v; applyWallpaper(); saveLook(); }));
+          g2.rows.appendChild(UI.select(tr("Fit"), '', [['cover', tr("Fill the screen")], ['contain', tr("Show all of it")], ['fill', tr("Stretch")]], wp.fit, v => { wp.fit = v; commit(); }));
+        }
+        g2.rows.appendChild(UI.check(tr("Also behind the controller"), tr("Show the wallpaper on the controller screen too."), wp.pad, v => { wp.pad = v; commit(); }));
+      }
+      root.appendChild(g2.wrap);
+
+      // Light bar
+      const g3 = UI.group(tr("Light bar"), tr("The glowing strip on the touchpad and the glow around the screen. The PS4 still decides its controller's real light; this is what this page shows, plus a linked controller if you like."));
+      g3.rows.appendChild(UI.select(tr("Colour"), '',
+        [['follow', tr("Follow the PS4")], ['solid', tr("Custom colour")], ['rainbow', tr("Rainbow")], ['breathe', tr("Breathing")], ['fade', tr("Fade between two colours")], ['react', tr("Flash when you press a button")]],
+        led.mode, v => { led.mode = v; commit(true); }));
+      if (['solid', 'breathe', 'fade', 'react'].includes(led.mode)) g3.rows.appendChild(UI.color(led.mode === 'fade' ? tr("First colour") : tr("Colour"), '', led.c1, v => { led.c1 = v; commit(); }));
+      if (led.mode === 'fade') g3.rows.appendChild(UI.color(tr("Second colour"), '', led.c2, v => { led.c2 = v; commit(); }));
+      if (['rainbow', 'breathe', 'fade'].includes(led.mode)) g3.rows.appendChild(UI.range(tr("Speed"), '', led.speed, 1, 10, 1, v => String(v), v => { led.speed = v; saveLook(); }));
+      g3.rows.appendChild(UI.range(tr("Brightness"), '', led.bright, 0.15, 1, 0.05, v => Math.round(v * 100) + '%', v => { led.bright = v; saveLook(); applyLed(); }));
+      g3.rows.appendChild(UI.range(tr("Strip thickness"), '', led.thick, 0.5, 3, 0.1, v => v.toFixed(1) + '×', v => { led.thick = v; saveLook(); applyLed(); }));
+      g3.rows.appendChild(UI.check(tr("Show the strip"), tr("The bar along the top of the touchpad."), led.strip, v => { led.strip = v; commit(); }));
+      g3.rows.appendChild(UI.range(tr("Screen-edge glow"), tr("A soft glow around the controller screen. 0 turns it off."), led.edge, 0, 1, 0.05, v => Math.round(v * 100) + '%', v => { led.edge = v; saveLook(); applyLed(); }));
+      g3.rows.appendChild(UI.check(tr("Also light a linked controller"), tr("Send this colour to a DualShock 4 or DualSense linked under Experimental."), led.hid, v => { led.hid = v; commit(); }));
+      root.appendChild(g3.wrap);
+
+      // Anything else
+      const g4 = UI.group(tr("Custom CSS"), tr("Style anything on the page with your own CSS. It runs only on this device. If a style makes the page hard to use, open the page with ?safe added to its address."));
+      const area = el('textarea', 'code'); area.value = look.css; area.spellcheck = false; area.placeholder = '.tile { border-radius: 24px; }';
+      area.maxLength = 20000;
+      area.addEventListener('input', () => { look.css = area.value; applyCustomCss(); });
+      area.addEventListener('change', saveLook);
+      g4.rows.appendChild(UI.row(tr("Your CSS"), '', area, { stack: true }));
+      root.appendChild(g4.wrap);
+
+      const actions = el('div', 'studio-actions');
+      actions.appendChild(UI.button(tr("Reset the look"), 'danger', async () => {
+        if (!confirm(tr("Put the theme, wallpaper, light bar and custom CSS back to how they started?"))) return;
+        await mediaStore.del('wallpaper');
+        studio.look = Studio.sanitizeLook({}); saveLook(); applyLook(); renderLookPage();
+      }));
+      root.appendChild(actions);
+    }
+
+    // ---------------------------------------------------------------- studio: mouse
+
+    const mouseState = { captured: false, dx: 0, dy: 0, sx: 0, sy: 0, last: 0, touch: null, moveAt: 0 };
+    const mouseSupported = 'onpointerlockchange' in document && typeof padView.requestPointerLock === 'function';
+    const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    function mouseCapture() {
+      if (!mouseSupported || primaryPad < 0 || padView.hidden) return;
+      if (document.pointerLockElement === padView) return;
+      releaseScreen();
+      try {
+        const p = padView.requestPointerLock({ unadjustedMovement: true });
+        if (p && p.catch) p.catch(() => { try { const q = padView.requestPointerLock(); if (q && q.catch) q.catch(() => {}); } catch (e) { /* refused */ } });
+      } catch (e) { try { padView.requestPointerLock(); } catch (err) { /* refused */ } }
+    }
+    function mouseRelease() { if (document.pointerLockElement === padView) document.exitPointerLock(); }
+    function mouseToggle() { if (mouseState.captured) mouseRelease(); else mouseCapture(); }
+
+    function mouseHudRefresh() {
+      const hud = $('#mouseHud'), menuBtn = $('#menuMouse');
+      const show = mouseSupported && studio.mouse.enabled && primaryPad >= 0 && !padView.hidden;
+      hud.hidden = !show;
+      menuBtn.hidden = !(mouseSupported && studio.mouse.enabled);
+      menuBtn.textContent = mouseState.captured ? tr("Release the mouse") : tr("Capture the mouse");
+      padView.classList.toggle('mouse-on', mouseState.captured);
+      hud.dataset.state = mouseState.captured ? 'on' : 'off';
+      hud.textContent = mouseState.captured
+        ? tr("Mouse captured · Esc or {key} to release", { key: keyLabel(studio.hot.capture) })
+        : tr("Click here or press {key} to capture the mouse", { key: keyLabel(studio.hot.capture) });
+    }
+    $('#mouseHud').addEventListener('click', mouseToggle);
+    $('#menuMouse').addEventListener('click', () => { closeMenu(); mouseToggle(); });
+
+    document.addEventListener('pointerlockchange', () => {
+      mouseState.captured = document.pointerLockElement === padView;
+      if (!mouseState.captured) mouseReset();
+      mouseHudRefresh();
+    });
+    document.addEventListener('pointerlockerror', () => toast(tr("The browser did not let the mouse be captured. Click the page, then try again.")));
+
+    function mouseReset() {
+      mouseState.dx = mouseState.dy = mouseState.sx = mouseState.sy = 0; mouseState.touch = null;
+      Object.assign(mouseSource, { lx: 128, ly: 128, rx: 128, ry: 128, touches: [], buttons: 0 });
+      for (const code of [...studioRt.held]) if (/^Mouse/.test(code)) mouseKey(code, false);
+    }
+
+    window.addEventListener('mousemove', e => {
+      if (!mouseState.captured) return;
+      const mx = e.movementX || 0, my = e.movementY || 0;
+      if (!mx && !my) return; // some browsers keep sending zero-movement events; they are not movement
+      mouseState.dx += mx; mouseState.dy += my;
+      mouseState.moveAt = now();
+    });
+    // Pointer events from a captured mouse must not reach the on-screen controls under the frozen cursor.
+    for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click', 'dblclick'])
+      window.addEventListener(type, e => { if (mouseState.captured && (e.pointerType === 'mouse' || e.type === 'click' || e.type === 'dblclick')) e.stopPropagation(); }, true);
+    window.addEventListener('mousedown', e => {
+      if (!mouseState.captured) return;
+      e.preventDefault();
+      mouseKey('Mouse' + e.button, true);
+    }, true);
+    window.addEventListener('mouseup', e => { if (mouseState.captured || studioRt.held.has('Mouse' + e.button)) mouseKey('Mouse' + e.button, false); }, true);
+    window.addEventListener('wheel', e => {
+      if (!mouseState.captured) return;
+      e.preventDefault();
+      if (!e.deltaY) return;
+      const code = e.deltaY < 0 ? 'WheelUp' : 'WheelDown';
+      mouseKey(code, true);
+      setTimeout(() => mouseKey(code, false), 80);
+    }, { capture: true, passive: false });
+    window.addEventListener('contextmenu', e => { if (mouseState.captured) e.preventDefault(); }, true);
+    // A click on the bare controller screen captures the mouse when it is turned on.
+    padView.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || mouseState.captured || !studio.mouse.enabled || !studio.mouse.autoCapture || e.button !== 0) return;
+      if (e.target.closest('[data-ctl], button, a, input, select, .options-menu, .layout-bar')) return;
+      mouseCapture();
+    });
+
+    // A mouse button or wheel notch acts like a key: the keymap sees it, and so do rules and scripts.
+    function mouseKey(code, down) {
+      if (down) { if (studioRt.held.has(code)) return; keyPressCode(code); } else { if (!studioRt.held.has(code)) return; keyReleaseCode(code); }
+      studioKey(code, down);
+    }
+
+    function mouseTick(t) {
+      const m = studio.mouse, ms = mouseState;
+      const dt = clampN(ms.last ? t - ms.last : 16.7, 1, 100); ms.last = t;
+      const dx = ms.dx, dy = m.invertY ? -ms.dy : ms.dy;
+      ms.dx = ms.dy = 0;
+      if (!m.enabled || !ms.captured || primaryPad < 0) {
+        if (mouseSource.lx !== 128 || mouseSource.ly !== 128 || mouseSource.rx !== 128 || mouseSource.ry !== 128 || mouseSource.touches.length) mouseReset();
+        return { dx: 0, dy: 0 };
+      }
+      if (m.target === 'touch') {
+        if (dx || dy) {
+          if (!ms.touch) ms.touch = { id: touchIdCounter = (touchIdCounter + 1) % 128, x: Math.round(TOUCH_W / 2), y: Math.round(TOUCH_H / 2) };
+          ms.touch.x = clampN(Math.round(ms.touch.x + dx * m.sensX * 0.5), 0, TOUCH_W);
+          ms.touch.y = clampN(Math.round(ms.touch.y + dy * m.sensY * 0.5), 0, TOUCH_H);
+        } else if (ms.touch && now() - ms.moveAt > 140) ms.touch = null;
+        mouseSource.touches = ms.touch ? [{ id: ms.touch.id, x: ms.touch.x, y: ms.touch.y }] : [];
+      } else {
+        ms.sx = Studio.smoothStep(ms.sx, Studio.mouseAxis(dx, dt, m.sensX, m.curve, m.anti), m.smooth, dt);
+        ms.sy = Studio.smoothStep(ms.sy, Studio.mouseAxis(dy, dt, m.sensY, m.curve, m.anti), m.smooth, dt);
+        const [kx, ky] = m.target === 'ls' ? ['lx', 'ly'] : ['rx', 'ry'];
+        mouseSource[kx] = Studio.stickByte(ms.sx); mouseSource[ky] = Studio.stickByte(ms.sy);
+      }
+      return { dx, dy };
+    }
+
+    // ---------------------------------------------------------------- studio: custom controls (rules and macros)
+
+    const studioRt = {
+      held: new Set(),            // trigger codes currently down (keyboard, mouse buttons, wheel notches)
+      toggled: new Set(),         // rule ids switched on
+      turbo: new Set(),           // rule ids whose trigger is held, rapid-firing
+      macros: new Map(),          // rule id -> { timer, actions, stop }
+      touchId: 0,
+    };
+
+    function ruleActions(rule, t) {
+      if (!rule.enabled) return null;
+      if (rule.mode === 'hold') return studioRt.held.has(rule.trigger) ? rule.outputs : null;
+      if (rule.mode === 'toggle') return studioRt.toggled.has(rule.id) ? rule.outputs : null;
+      if (rule.mode === 'turbo') return studioRt.turbo.has(rule.id) && Math.floor(t / (500 / rule.rate)) % 2 === 0 ? rule.outputs : null;
+      const m = studioRt.macros.get(rule.id);
+      return m && m.actions ? m.actions : null;
+    }
+
+    function macroStart(rule) {
+      macroStop(rule.id);
+      const parsed = Studio.parseMacro(rule.macro);
+      if (parsed.error || !parsed.steps.length) return;
+      const state = { timer: 0, actions: null, stopped: false, looping: rule.loop };
+      studioRt.macros.set(rule.id, state);
+      let i = 0;
+      const next = () => {
+        if (state.stopped) return;
+        if (i >= parsed.steps.length) {
+          if (state.looping && studioRt.held.has(rule.trigger)) i = 0; else return macroStop(rule.id);
+        }
+        const step = parsed.steps[i++];
+        state.actions = step.t === 'press' ? step.actions : null;
+        // Always yield to the timers, so a macro of zero-length steps cannot lock the page.
+        state.timer = setTimeout(next, Math.max(step.ms, 8));
+      };
+      next();
+    }
+    function macroStop(id) {
+      const m = studioRt.macros.get(id);
+      if (!m) return;
+      m.stopped = true; clearTimeout(m.timer); studioRt.macros.delete(id);
+    }
+
+    // Returns true when a rule or script wants this input, so the page can keep the browser from acting on it.
+    function studioKey(code, down) {
+      let used = false;
+      if (down) studioRt.held.add(code); else studioRt.held.delete(code);
+      for (const rule of studio.rules) {
+        if (!rule.enabled || rule.trigger !== code) continue;
+        used = true;
+        if (rule.mode === 'toggle') { if (down) { if (studioRt.toggled.has(rule.id)) studioRt.toggled.delete(rule.id); else studioRt.toggled.add(rule.id); } }
+        else if (rule.mode === 'turbo') { if (down) studioRt.turbo.add(rule.id); else studioRt.turbo.delete(rule.id); }
+        else if (rule.mode === 'macro') {
+          if (down) macroStart(rule);
+          else if (rule.loop) macroStop(rule.id);
+        }
+      }
+      for (const rt of scriptRt.values()) if (rt.ready) { rt.post({ t: 'key', code, down }); used = true; }
+      studioCompose(now()); flush(now());
+      return used;
+    }
+
+    function studioReset() {
+      studioRt.held.clear(); studioRt.toggled.clear(); studioRt.turbo.clear();
+      for (const id of [...studioRt.macros.keys()]) macroStop(id);
+      for (const rt of scriptRt.values()) { rt.post({ t: 'reset' }); rt.out = emptyScriptOut(); }
+      mouseReset();
+      if (mouseState.captured) mouseRelease();
+      studioCompose(now());
+    }
+
+    // Everything the rules and scripts want held right now, written into their input source.
+    let studioTouchActive = false;
+    function studioCompose(t) {
+      const acts = new Set();
+      for (const rule of studio.rules) { const a = ruleActions(rule, t); if (a) for (const x of a) acts.add(x); }
+      for (const rt of scriptRt.values()) for (const x of rt.out.held) acts.add(x);
+      let buttons = 0, touch = null;
+      const axis = { lx: 0, ly: 0, rx: 0, ry: 0 };
+      for (const a of acts) {
+        if (STICK_ACTIONS[a]) axis[STICK_ACTIONS[a][0]] += STICK_ACTIONS[a][1];
+        else if (TOUCH_ACTIONS[a]) { touch = TOUCH_ACTIONS[a]; buttons |= B.TOUCH; }
+        else if (B[a]) buttons |= B[a];
+      }
+      let l2 = 0, r2 = 0, ls = null, rs = null, tp = null;
+      for (const rt of scriptRt.values()) {
+        const o = rt.out;
+        if (o.ls) ls = o.ls; if (o.rs) rs = o.rs;
+        l2 = Math.max(l2, o.l2 || 0); r2 = Math.max(r2, o.r2 || 0);
+        if (o.touch) tp = o.touch;
+      }
+      const byte = v => v === 0 ? 128 : v < 0 ? 0 : 255;
+      studioSource.lx = ls ? Studio.stickByte(ls[0]) : byte(axis.lx); studioSource.ly = ls ? Studio.stickByte(ls[1]) : byte(axis.ly);
+      studioSource.rx = rs ? Studio.stickByte(rs[0]) : byte(axis.rx); studioSource.ry = rs ? Studio.stickByte(rs[1]) : byte(axis.ry);
+      studioSource.l2 = Math.round(l2 * 255); studioSource.r2 = Math.round(r2 * 255);
+      const point = tp || touch;
+      if (point) {
+        if (!studioTouchActive) { studioTouchActive = true; studioRt.touchId = touchIdCounter = (touchIdCounter + 1) % 128; }
+        studioSource.touches = [{ id: studioRt.touchId, x: Math.round(clampN(point[0], 0, 1) * TOUCH_W), y: Math.round(clampN(point[1], 0, 1) * TOUCH_H) }];
+        if (tp) buttons |= 0; // a scripted touch is a finger on the pad, not a click
+      } else { studioTouchActive = false; studioSource.touches = []; }
+      studioSource.buttons = buttons;
+    }
+
+    // ---------------------------------------------------------------- studio: scripts (sandboxed)
+
+    // Scripts run in a worker inside an iframe that has no origin, no network and no access to this page.
+    // They can only send "press this" messages back. A script that stops answering is removed.
+    const scriptRt = new Map();
+    const emptyScriptOut = () => ({ held: new Set(), ls: null, rs: null, l2: 0, r2: 0, touch: null, led: null });
+    const WORKER_PRELUDE = `'use strict';
+const post = m => postMessage(m);
+const handlers = { key: [], tick: [], mouse: [] };
+const held = new Set();
+let ls = null, rs = null, l2 = 0, r2 = 0, tp = null, ledv = null, queued = false;
+const num = (v, lo, hi) => Math.max(lo, Math.min(hi, Number.isFinite(+v) ? +v : 0));
+const out = () => { queued = false; post({ t: 'out', held: [...held], ls, rs, l2, r2, touch: tp, led: ledv }); };
+const mark = () => { if (!queued) { queued = true; queueMicrotask(out); } };
+const on = (event, fn) => { if (!handlers[event] || typeof fn !== 'function') throw new Error('on(): use "key", "tick" or "mouse"'); handlers[event].push(fn); };
+const press = a => { held.add(String(a).toUpperCase()); mark(); };
+const release = a => { held.delete(String(a).toUpperCase()); mark(); };
+const wait = ms => new Promise(r => setTimeout(r, num(ms, 0, 60000)));
+const tap = async (a, ms = 60) => { press(a); await wait(ms); release(a); };
+const setStick = (side, x, y) => { const v = x === null || x === undefined ? null : [num(x, -1, 1), num(y, -1, 1)]; if (side === 'left') ls = v; else if (side === 'right') rs = v; mark(); };
+const setTrigger = (side, v) => { if (side === 'left') l2 = num(v, 0, 1); else if (side === 'right') r2 = num(v, 0, 1); mark(); };
+const touch = (x, y) => { tp = [num(x, 0, 1), num(y, 0, 1)]; mark(); };
+const untouch = () => { tp = null; mark(); };
+const led = c => { ledv = c === null || c === undefined ? null : c; mark(); };
+const log = (...a) => post({ t: 'log', text: a.map(x => { try { return typeof x === 'string' ? x : JSON.stringify(x); } catch (e) { return String(x); } }).join(' ').slice(0, 300) });
+const fail = (e, where) => post({ t: 'error', message: (where ? where + ': ' : '') + (e && e.message ? e.message : String(e)) });
+const run = (list, ...args) => { for (const fn of list) { try { fn(...args); } catch (e) { fail(e); } } };
+onmessage = e => {
+  const m = e.data;
+  if (m.t === 'key') run(handlers.key, m.code, m.down);
+  else if (m.t === 'tick') { run(handlers.tick, m.dt); if (m.dx || m.dy) run(handlers.mouse, m.dx, m.dy); post({ t: 'ack', seq: m.seq }); }
+  else if (m.t === 'reset') { held.clear(); ls = rs = tp = ledv = null; l2 = r2 = 0; mark(); }
+};
+for (const k of ['fetch', 'XMLHttpRequest', 'WebSocket', 'WebTransport', 'EventSource', 'importScripts', 'indexedDB', 'caches', 'BroadcastChannel', 'Worker', 'SharedWorker', 'WebSocketStream']) { try { Object.defineProperty(self, k, { value: undefined, writable: false, configurable: false }); } catch (e) { try { self[k] = undefined; } catch (e2) { /* the sandbox and its CSP still apply */ } } }
+post({ t: 'started' });
+`;
+    const WORKER_PRELUDE_LINES = WORKER_PRELUDE.split('\n').length; // the line number of the wrapper that opens the user's code
+    const SANDBOX_DOC = `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:"><script>
+const post = m => parent.postMessage(m, '*');
+let worker = null;
+addEventListener('message', e => {
+  const m = e.data;
+  if (m.t === 'start') {
+    try {
+      worker = new Worker(URL.createObjectURL(new Blob([m.src], { type: 'text/javascript' })));
+      worker.onmessage = ev => post(ev.data);
+      worker.onerror = ev => { ev.preventDefault(); post({ t: 'error', message: ev.message || 'Script error', line: Math.max(1, (ev.lineno || 1) - m.offset), fatal: true }); };
+    } catch (err) { post({ t: 'error', message: 'This browser cannot run scripts here.', fatal: true }); }
+  } else if (worker) worker.postMessage(m);
+});
+post({ t: 'ready' });
+<\/script>`;
+
+    function scriptLog(rt, text, isError) {
+      rt.log.push({ text, isError }); if (rt.log.length > 60) rt.log.shift();
+      if (rt.onLog) rt.onLog();
+    }
+    function scriptStart(s) {
+      if (safeMode || scriptRt.has(s.id)) return;
+      const rt = { id: s.id, frame: null, ready: false, waiting: false, sentAt: 0, seq: 0, out: emptyScriptOut(), log: [], status: 'starting', onLog: null,
+        post(m) { if (this.frame && this.frame.contentWindow) this.frame.contentWindow.postMessage(m, '*'); } };
+      const frame = el('iframe'); frame.setAttribute('sandbox', 'allow-scripts'); frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1;
+      frame.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden;pointer-events:none';
+      frame.srcdoc = SANDBOX_DOC;
+      rt.frame = frame;
+      scriptRt.set(s.id, rt);
+      document.body.appendChild(frame);
+      rt.source = WORKER_PRELUDE + '(async () => {\n' + s.code + '\n})().catch(e => fail(e, "script"));\n';
+      scriptStatusChanged();
+    }
+    function scriptStop(id, status = 'stopped', message = '') {
+      const rt = scriptRt.get(id);
+      if (!rt) return;
+      scriptRt.delete(id);
+      if (rt.frame) rt.frame.remove();
+      rt.status = status;
+      lastScriptStatus.set(id, { status, message });
+      studioCompose(now());
+      scriptStatusChanged();
+    }
+    const lastScriptStatus = new Map();   // id -> the last way a script ended, for the page
+    let scriptStatusHook = null;
+    function scriptStatusChanged() { if (scriptStatusHook) scriptStatusHook(); }
+    function scriptsSync() {
+      const want = new Set(studio.scripts.filter(s => s.enabled && !safeMode).map(s => s.id));
+      for (const id of [...scriptRt.keys()]) if (!want.has(id)) scriptStop(id);
+      for (const s of studio.scripts) if (want.has(s.id) && !scriptRt.has(s.id)) { lastScriptStatus.delete(s.id); scriptStart(s); }
+    }
+    function scriptRestart(id) {
+      scriptStop(id);
+      const s = studio.scripts.find(x => x.id === id);
+      if (s && s.enabled) { lastScriptStatus.delete(id); scriptStart(s); }
+    }
+    // A finished list of what the sandbox may ask for; anything else is dropped.
+    function scriptOutput(m) {
+      const colour = v => {
+        if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v)) return Studio.toRgb(v.toLowerCase());
+        if (Array.isArray(v) && v.length === 3 && v.every(n => Number.isFinite(n))) return v.map(n => clampN(Math.round(n), 0, 255));
+        return null;
+      };
+      const pair = v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) ? [clampN(v[0], -1, 1), clampN(v[1], -1, 1)] : null;
+      return { held: new Set((Array.isArray(m.held) ? m.held : []).filter(a => typeof a === 'string' && KEY_ACTION_LABEL[a]).slice(0, 40)),
+        ls: pair(m.ls), rs: pair(m.rs), l2: Number.isFinite(m.l2) ? clampN(m.l2, 0, 1) : 0, r2: Number.isFinite(m.r2) ? clampN(m.r2, 0, 1) : 0,
+        touch: Array.isArray(m.touch) && m.touch.length === 2 && m.touch.every(Number.isFinite) ? [clampN(m.touch[0], 0, 1), clampN(m.touch[1], 0, 1)] : null,
+        led: colour(m.led) };
+    }
+    window.addEventListener('message', e => {
+      const m = e.data;
+      if (!m || typeof m !== 'object') return;
+      for (const rt of scriptRt.values()) {
+        if (!rt.frame || e.source !== rt.frame.contentWindow) continue;
+        if (m.t === 'ready') { rt.ready = true; rt.post({ t: 'start', src: rt.source, offset: WORKER_PRELUDE_LINES }); }
+        else if (m.t === 'started') { rt.status = 'running'; scriptStatusChanged(); }
+        else if (m.t === 'ack') { if (m.seq === rt.seq) rt.waiting = false; }
+        else if (m.t === 'out') { rt.out = scriptOutput(m); studioCompose(now()); flush(now()); }
+        else if (m.t === 'log' && typeof m.text === 'string') scriptLog(rt, m.text.slice(0, 300), false);
+        else if (m.t === 'error' && typeof m.message === 'string') {
+          const where = Number.isFinite(m.line) ? tr("line {line}", { line: m.line }) + ': ' : '';
+          scriptLog(rt, where + m.message.slice(0, 300), true);
+          if (m.fatal) {
+            const s = studio.scripts.find(x => x.id === rt.id);
+            if (s) { s.enabled = false; saveScripts(); }
+            scriptStop(rt.id, 'error', where + m.message.slice(0, 300));
+          }
+        }
+        return;
+      }
+    });
+    function scriptsTick(t, mouse) {
+      for (const rt of scriptRt.values()) {
+        if (!rt.ready || rt.status === 'starting') continue;
+        if (rt.waiting) {
+          if (t - rt.sentAt > 600) {
+            const s = studio.scripts.find(x => x.id === rt.id);
+            if (s) { s.enabled = false; saveScripts(); }
+            scriptLog(rt, tr("The script stopped answering and was switched off."), true);
+            scriptStop(rt.id, 'error', tr("The script stopped answering and was switched off."));
+          }
+          continue;
+        }
+        rt.waiting = true; rt.sentAt = t; rt.seq++;
+        rt.post({ t: 'tick', seq: rt.seq, dt: Math.round(t - (rt.lastTick || t)), dx: mouse.dx, dy: mouse.dy });
+        rt.lastTick = t;
+      }
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) for (const rt of scriptRt.values()) rt.sentAt = now(); });
+
+    // ---------------------------------------------------------------- studio: light bar
+
+    let ledKey = '', ledNow = null, ledHidAt = 0, ledPress = 0, ledButtons = 0, ledLast = 0;
+    function scriptLedColour() {
+      let c = null;
+      for (const rt of scriptRt.values()) if (rt.out.led) c = rt.out.led;
+      return c;
+    }
+    function ledTick(t) {
+      if (padView.hidden || primaryPad < 0) return;
+      const led = studio.look.led, dt = t - ledLast;
+      ledLast = t;
+      const override = scriptLedColour();
+      let rgb = override;
+      if (!rgb && Studio.ledAnimated(led)) {
+        const buttons = mergedState(primaryPad).buttons;
+        if (buttons & ~ledButtons) ledPress = 1;
+        ledButtons = buttons;
+        ledPress = Math.max(0, ledPress - dt / 320);
+        rgb = Studio.ledColor(led, status[primaryPad].color, t, ledPress);
+      }
+      const key = rgb ? rgb.join() : '';
+      if (key === ledKey) return;
+      ledKey = key; ledNow = rgb;
+      if (rgb) padView.style.setProperty('--led', css(rgb)); else applyLedStatic();
+      if ((led.hid || override) && t - ledHidAt > 120) { ledHidAt = t; for (const link of hidLinks.values()) hidUpdate(link); }
+    }
+    // What a linked real controller is told: the custom colour when asked for, the PS4's otherwise.
+    function ledHid(rgb) {
+      const led = studio.look.led;
+      if (ledNow && (led.hid || scriptLedColour())) return ledNow;
+      return led.hid && led.mode === 'solid' ? Studio.toRgb(led.c1) : rgb;
+    }
+
+    // ---------------------------------------------------------------- studio: the frame
+
+    function studioTick(t) {
+      const mouse = mouseTick(t);
+      studioCompose(t);
+      scriptsTick(t, mouse);
+      ledTick(t);
+    }
+
+    // ---------------------------------------------------------------- studio: presets
+
+    const liveKeymap = () => Studio.sanitizeKeymap(keymap);
+    function snapshot(name, includeLook) {
+      return Studio.sanitizePreset({ name: name || 'Preset', keymap: liveKeymap(), mouse: studio.mouse, rules: studio.rules,
+        scripts: studio.scripts, look: includeLook ? studio.look : null }, false);
+    }
+    function applyPreset(p, quiet) {
+      keymap = loadKeys(p.keymap); store.set('keymap', keymap); rebuildKeymap();
+      studio.mouse = Studio.sanitizeMouse(p.mouse); saveMouse();
+      studio.rules = Studio.sanitizeRules(JSON.parse(JSON.stringify(p.rules))); saveRules();
+      studio.scripts = Studio.sanitizeScripts(JSON.parse(JSON.stringify(p.scripts)), false); saveScripts();
+      if (p.look) { studio.look = Studio.sanitizeLook(JSON.parse(JSON.stringify(p.look))); saveLook(); applyLook(); }
+      studioReset(); scriptsSync(); mouseHudRefresh();
+      studio.active = p.id; savePresets();
+      menuPresetRefresh();
+      if (!quiet) toast(tr("Preset: {name}", { name: p.name }));
+    }
+    function activePreset() { return allPresets().find(p => p.id === studio.active) || null; }
+    function presetModified() {
+      const p = activePreset();
+      return !!p && Studio.fingerprint(snapshot(p.name, !!p.look)) !== Studio.fingerprint(p);
+    }
+    function cyclePreset(step) {
+      const list = allPresets();
+      if (!list.length) return;
+      const at = list.findIndex(p => p.id === studio.active);
+      applyPreset(list[(at + step + list.length * 2) % list.length]);
+      if (!$('#settingsView').hidden) renderPresetsPage();
+    }
+    function menuPresetRefresh() {
+      const select = $('#menuPreset');
+      select.textContent = '';
+      const active = activePreset();
+      if (!active) select.appendChild(new Option(tr("No preset"), ''));
+      for (const p of allPresets()) select.appendChild(new Option(p.name + (p.id === studio.active && presetModified() ? ' ' + tr("(changed)") : ''), p.id));
+      select.value = active ? active.id : '';
+    }
+    $('#menuPreset').addEventListener('change', e => {
+      const p = allPresets().find(x => x.id === e.target.value);
+      if (p) applyPreset(p);
+    });
+
+    function studioHotkey(e) {
+      const h = studio.hot;
+      if (h.capture && e.code === h.capture && mouseSupported && studio.mouse.enabled) { e.preventDefault(); if (!e.repeat) mouseToggle(); return true; }
+      if (h.prev && e.code === h.prev) { e.preventDefault(); if (!e.repeat) cyclePreset(-1); return true; }
+      if (h.next && e.code === h.next) { e.preventDefault(); if (!e.repeat) cyclePreset(1); return true; }
+      return false;
+    }
+
+    // ---------------------------------------------------------------- studio: Presets page
+
+    function renderPresetsPage() {
+      const root = $('#presetsRoot');
+      root.textContent = '';
+      const active = activePreset(), changed = presetModified();
+
+      const g1 = UI.group(tr("Now"));
+      g1.rows.appendChild(UI.row(active ? active.name + (changed ? ' · ' + tr("changed since it was loaded") : '') : tr("No preset in use"),
+        active ? (changed ? tr("Press Update on a preset below to keep what you changed.") : tr("Your keys, mouse and custom controls match this preset.")) : tr("Whatever you set up now is used as it is. Save it as a preset to come back to it."), null));
+      root.appendChild(g1.wrap);
+
+      const g2 = UI.group(tr("Save what you have now"));
+      const name = el('input', 'field'); name.type = 'text'; name.maxLength = 60; name.placeholder = tr("Name, like GTA V");
+      const withLook = el('input', 'check'); withLook.type = 'checkbox';
+      g2.rows.appendChild(UI.row(tr("Name"), '', name, { stack: true }));
+      const lookRow = el('label', 'row'); lookRow.append(el('span', 'row-label', tr("Include the look")), withLook,
+        el('span', 'row-desc', tr("Also store the theme, light bar, custom CSS and a wallpaper colour or web address. A wallpaper file from this device is never included.")));
+      g2.rows.appendChild(lookRow);
+      const save = UI.button(tr("Save as a new preset"), 'primary', () => {
+        const n = name.value.trim();
+        if (!n) return toast(tr("Give the preset a name first."));
+        if (studio.presets.length >= 60) return toast(tr("That is the most presets this page keeps. Delete one first."));
+        const p = snapshot(n, withLook.checked);
+        p.id = newId('p'); p.updated = Date.now();
+        studio.presets.push(p); studio.active = p.id; savePresets();
+        toast(tr("Saved: {name}", { name: n })); menuPresetRefresh(); renderPresetsPage();
+      });
+      const imp = el('input'); imp.type = 'file'; imp.accept = '.json,application/json'; imp.hidden = true;
+      imp.addEventListener('change', async () => {
+        const f = imp.files[0]; imp.value = '';
+        try {
+          const data = await UI.readJson(f);
+          const list = Array.isArray(data) ? data : data && Array.isArray(data.presets) ? data.presets : data && data.keymap ? [data] : [];
+          let added = 0, scripts = 0;
+          for (const raw of list.slice(0, 30)) {
+            const p = Studio.sanitizePreset(raw, true);
+            if (!p || studio.presets.length >= 60) continue;
+            p.id = newId('p'); p.updated = Date.now(); scripts += p.scripts.length;
+            studio.presets.push(p); added++;
+          }
+          if (!added) throw new Error(tr("There is no preset in that file."));
+          savePresets(); menuPresetRefresh(); renderPresetsPage();
+          toast(scripts ? tr("Imported {count}. Scripts in them are switched off until you turn them on.", { count: added }) : tr("Imported {count}.", { count: added }));
+        } catch (e) { toast(e.message || tr("That file could not be read.")); }
+      });
+      const exportAll = UI.button(tr("Export all"), '', () => {
+        if (!studio.presets.length) return toast(tr("You have not saved a preset yet."));
+        UI.download('control4free-presets.json', { app: 'control4free', kind: 'presets', version: 1, presets: studio.presets });
+      });
+      const actions = el('div', 'studio-actions'); actions.append(save, UI.button(tr("Import a file"), '', () => imp.click()), imp, exportAll);
+      g2.wrap.appendChild(actions);
+      root.appendChild(g2.wrap);
+
+      const list = el('ul', 'preset-list');
+      for (const p of allPresets()) {
+        const li = el('li', 'preset-item' + (p.id === studio.active ? ' active' : ''));
+        const title = el('span', 'preset-name', p.name);
+        if (p.builtin) title.appendChild(el('span', 'badge', tr("Starter")));
+        if (p.scripts.some(s => s.enabled)) title.appendChild(el('span', 'badge warn', tr("Runs scripts")));
+        li.appendChild(title);
+        const bits = [];
+        bits.push(Object.values(p.keymap).filter(Boolean).length + ' ' + tr("keys"));
+        if (p.mouse.enabled) bits.push(tr("mouse look"));
+        if (p.rules.length) bits.push(p.rules.length + ' ' + tr("custom controls"));
+        if (p.scripts.length) bits.push(p.scripts.length + ' ' + tr("scripts"));
+        if (p.look) bits.push(tr("look"));
+        li.appendChild(el('span', 'preset-meta', (p.notes ? p.notes + ' · ' : '') + bits.join(' · ')));
+        const acts = el('span', 'preset-actions');
+        acts.appendChild(UI.button(p.id === studio.active ? tr("Reload") : tr("Use"), 'primary', () => { applyPreset(p); renderPresetsPage(); }));
+        if (!p.builtin) {
+          acts.appendChild(UI.button(tr("Update"), '', () => {
+            if (!confirm(tr("Replace “{name}” with your current keys, mouse and custom controls?", { name: p.name }))) return;
+            const fresh = snapshot(p.name, !!p.look);
+            Object.assign(p, { keymap: fresh.keymap, mouse: fresh.mouse, rules: fresh.rules, scripts: fresh.scripts, look: fresh.look, updated: Date.now() });
+            studio.active = p.id; savePresets(); toast(tr("Updated: {name}", { name: p.name })); menuPresetRefresh(); renderPresetsPage();
+          }));
+          acts.appendChild(UI.button(tr("Rename"), '', () => {
+            const n = (prompt(tr("New name"), p.name) || '').trim().slice(0, 60);
+            if (n) { p.name = n; savePresets(); menuPresetRefresh(); renderPresetsPage(); }
+          }));
+        }
+        acts.appendChild(UI.button(tr("Copy"), '', () => {
+          if (studio.presets.length >= 60) return toast(tr("That is the most presets this page keeps. Delete one first."));
+          const c = Studio.sanitizePreset(JSON.parse(JSON.stringify(Object.assign({}, p, { name: (p.name + ' ' + tr("copy")).slice(0, 60), id: '' }))), false);
+          c.id = newId('p'); c.updated = Date.now(); studio.presets.push(c); savePresets(); menuPresetRefresh(); renderPresetsPage();
+        }));
+        acts.appendChild(UI.button(tr("Export"), '', () => UI.download(p.name.replace(/[^\p{L}\p{N} ._-]/gu, '').trim().replace(/ +/g, '-') + '.c4f-preset.json', { app: 'control4free', kind: 'presets', version: 1, presets: [p] })));
+        if (!p.builtin) acts.appendChild(UI.button(tr("Delete"), 'danger', () => {
+          if (!confirm(tr("Delete “{name}”?", { name: p.name }))) return;
+          studio.presets = studio.presets.filter(x => x !== p);
+          if (studio.active === p.id) studio.active = '';
+          savePresets(); menuPresetRefresh(); renderPresetsPage();
+        }));
+        li.appendChild(acts);
+        list.appendChild(li);
+      }
+      root.appendChild(el('h3', 'studio-sub', tr("Your presets")));
+      root.appendChild(list);
+
+      const g3 = UI.group(tr("Switch while playing"), tr("In the controller screen, these keys step through the presets above. The Options menu (☰) has a list too."));
+      g3.rows.appendChild(UI.row(tr("Previous preset"), '', keyCaptureButton(() => studio.hot.prev, v => { studio.hot.prev = v; store.set('hotkeys', studio.hot); })));
+      g3.rows.appendChild(UI.row(tr("Next preset"), '', keyCaptureButton(() => studio.hot.next, v => { studio.hot.next = v; store.set('hotkeys', studio.hot); })));
+      root.appendChild(g3.wrap);
+    }
+
+    // ---------------------------------------------------------------- studio: Mouse page
+
+    function renderMousePage() {
+      const root = $('#mouseRoot'), m = studio.mouse;
+      root.textContent = '';
+      const commit = (redraw = false) => { saveMouse(); mouseHudRefresh(); if (redraw) renderMousePage(); };
+      if (!mouseSupported) root.appendChild(el('p', 'hint error', tr("This browser cannot capture the mouse, so mouse movement is not available here. Mouse buttons on the Keyboard page need it too.")));
+      const g1 = UI.group(tr("Mouse look"));
+      g1.rows.appendChild(UI.check(tr("Use the mouse as a controller"), tr("In the controller screen, click the screen or press {key} to capture the mouse. Esc lets go.", { key: keyLabel(studio.hot.capture) }), m.enabled, v => { m.enabled = v; commit(); }));
+      g1.rows.appendChild(UI.select(tr("Mouse movement drives"), tr("Games see a stick as speed: the further it is pushed, the faster the view turns. The touchpad option moves a finger across the pad."),
+        [['rs', tr("Right stick (look)")], ['ls', tr("Left stick (move)")], ['touch', tr("Touchpad")]], m.target, v => { m.target = v; commit(); }));
+      g1.rows.appendChild(UI.range(tr("Sensitivity, side to side"), '', m.sensX, 1, 40, 0.5, v => v.toFixed(1), v => { m.sensX = v; saveMouse(); }));
+      g1.rows.appendChild(UI.range(tr("Sensitivity, up and down"), '', m.sensY, 1, 40, 0.5, v => v.toFixed(1), v => { m.sensY = v; saveMouse(); }));
+      g1.rows.appendChild(UI.check(tr("Invert up and down"), '', m.invertY, v => { m.invertY = v; commit(); }));
+      g1.rows.appendChild(UI.range(tr("Response curve"), tr("1 is straight. Higher: small movements stay gentle, fast ones turn quickly."), m.curve, 1, 3, 0.1, v => v.toFixed(1), v => { m.curve = v; saveMouse(); }));
+      g1.rows.appendChild(UI.range(tr("Smoothing"), tr("Softens jitter. Too much feels floaty."), m.smooth, 0, 0.9, 0.05, v => Math.round(v * 100) + '%', v => { m.smooth = v; saveMouse(); }));
+      g1.rows.appendChild(UI.range(tr("Skip the dead zone"), tr("Many games ignore a stick that is barely moved. Raise this until the smallest mouse movement still turns the view."), m.anti, 0, 0.5, 0.01, v => Math.round(v * 100) + '%', v => { m.anti = v; saveMouse(); }));
+      g1.rows.appendChild(UI.check(tr("Capture on click"), tr("Clicking the empty part of the controller screen captures the mouse."), m.autoCapture, v => { m.autoCapture = v; commit(); }));
+      root.appendChild(g1.wrap);
+
+      const g2 = UI.group(tr("Capture key"));
+      g2.rows.appendChild(UI.row(tr("Capture or release the mouse"), tr("Pressed in the controller screen."), keyCaptureButton(() => studio.hot.capture, v => { studio.hot.capture = v; store.set('hotkeys', studio.hot); mouseHudRefresh(); })));
+      root.appendChild(g2.wrap);
+
+      const g3 = UI.group(tr("Mouse buttons and wheel"), tr("On the keyboard layout, choose a control, press its key button, then click a mouse button or scroll the wheel on the box that appears. Mouse buttons work while the mouse is captured."));
+      const go = UI.button(tr("Open the keyboard layout"), 'primary', () => mapper.open('keyboard'));
+      const box = el('div', 'studio-actions'); box.appendChild(go);
+      g3.wrap.appendChild(box);
+      root.appendChild(g3.wrap);
+    }
+
+    // ---------------------------------------------------------------- studio: Custom controls page
+
+    const MODE_NAMES = () => [['hold', tr("Hold: while the trigger is held")], ['toggle', tr("Toggle: press once to hold, again to let go")], ['turbo', tr("Rapid fire: tap over and over while held")], ['macro', tr("Macro: play a sequence")]];
+    const SCRIPT_EXAMPLES = () => [
+      [tr("Wheel steps the D-pad"), `// Scroll up or down to press D-pad up or down.
+on('key', (code, down) => {
+  if (!down) return;
+  if (code === 'WheelUp') tap('UP');
+  if (code === 'WheelDown') tap('DOWN');
+});`],
+      [tr("Shift toggles sprint (L3)"), `let sprint = false;
+on('key', (code, down) => {
+  if (code !== 'ShiftLeft' || !down) return;
+  sprint = !sprint;
+  if (sprint) press('L3'); else release('L3');
+});`],
+      [tr("Auto-clicker on left click"), `// Hold left click: R2 taps ten times a second.
+let held = false, since = 0;
+on('key', (code, down) => { if (code === 'Mouse0') held = down; });
+on('tick', dt => {
+  since += dt;
+  if (held && since >= 100) { since = 0; tap('R2', 40); }
+});`],
+      [tr("Light bar turns red while aiming"), `on('key', (code, down) => {
+  if (code === 'Mouse2') led(down ? '#ff2030' : null);
+});`],
+      [tr("Draw a circle with the right stick"), `// Press Q to start and stop.
+let on_ = false, a = 0;
+on('key', (code, down) => { if (code === 'KeyQ' && down) { on_ = !on_; if (!on_) setStick('right', null); } });
+on('tick', dt => {
+  if (!on_) return;
+  a += dt / 400;
+  setStick('right', Math.cos(a) * 0.6, Math.sin(a) * 0.6);
+});`],
+    ];
+    const API_REFERENCE = () => `on('key',  (code, down) => …)   keyboard keys, Mouse0…Mouse4 and WheelUp / WheelDown (code is like KeyW, Space, Mouse0)
+on('tick', dt => …)             every frame, dt in milliseconds
+on('mouse', (dx, dy) => …)      mouse movement since the last frame (counts), while the mouse is captured
+
+press('CROSS')  release('CROSS')  tap('CROSS', 60)      buttons: CROSS CIRCLE SQUARE TRIANGLE L1 R1 L2 R2 L3 R3
+                                                         OPTIONS SHARE PS TOUCH UP DOWN LEFT RIGHT (also LS_UP … RS_RIGHT, T_TL …)
+setStick('left' | 'right', x, y)   -1 to 1 each; setStick('right', null) lets go
+setTrigger('left' | 'right', 0…1)  analog trigger
+touch(x, y)  untouch()             a finger on the touchpad, 0 to 1 each
+led('#ff0000')  led([255,0,0])  led(null)   light bar colour on this page (and a linked controller if asked)
+await wait(ms)                     pause; the whole script is async
+log(…)                             shows in the box under the script
+
+Scripts run in a sandbox: no network, no storage, no access to this page. One that stops answering is switched off.`;
+
+    function renderCustomPage() {
+      const root = $('#customRoot');
+      root.textContent = '';
+      const commit = (redraw = false) => { saveRules(); studioReset(); if (redraw) renderCustomPage(); };
+
+      // ---- rules
+      root.appendChild(el('h3', 'studio-sub', tr("Rules")));
+      root.appendChild(el('p', 'hint', tr("A rule listens for one key or mouse button and presses controls for you. The key still does whatever the Keyboard page says too: clear it there if it should only do this.")));
+      const outLabel = a => KEY_ACTION_LABEL[a] || a;
+      studio.rules.forEach((rule, index) => {
+        const card = el('div', 'rule-card' + (rule.enabled ? '' : ' off'));
+        const head = el('div', 'rule-head');
+        const name = el('input', 'field'); name.type = 'text'; name.maxLength = 60; name.value = rule.name; name.placeholder = tr("Name this rule");
+        name.addEventListener('change', () => { rule.name = name.value; saveRules(); });
+        const on = el('input', 'check'); on.type = 'checkbox'; on.checked = rule.enabled; on.title = tr("On");
+        on.addEventListener('change', () => { rule.enabled = on.checked; commit(true); });
+        head.append(name, on,
+          UI.button(tr("Copy"), '', () => { if (studio.rules.length >= 50) return; const c = JSON.parse(JSON.stringify(rule)); c.id = ''; c.name = (rule.name + ' ' + tr("copy")).slice(0, 60); studio.rules = Studio.sanitizeRules([...studio.rules.slice(0, index + 1), c, ...studio.rules.slice(index + 1)]); commit(true); }),
+          UI.button(tr("Delete"), 'danger', () => { studio.rules.splice(index, 1); commit(true); }));
+        card.appendChild(head);
+        const grid = el('div', 'rule-grid');
+        const trigLabel = el('label'); trigLabel.appendChild(el('span', '', tr("Trigger")));
+        trigLabel.appendChild(keyCaptureButton(() => rule.trigger, v => { rule.trigger = v; commit(); }, { mouse: true }));
+        grid.appendChild(trigLabel);
+        const modeLabel = el('label'); modeLabel.appendChild(el('span', '', tr("What it does")));
+        const mode = el('select', 'field'); for (const [v, n] of MODE_NAMES()) mode.appendChild(new Option(n, v)); mode.value = rule.mode;
+        mode.addEventListener('change', () => { rule.mode = mode.value; commit(true); });
+        modeLabel.appendChild(mode); grid.appendChild(modeLabel);
+        if (rule.mode === 'turbo') {
+          const rate = el('label'); rate.appendChild(el('span', '', tr("Presses per second") + ': ' + rule.rate));
+          const r = el('input', 'rng'); r.type = 'range'; Object.assign(r, { min: 1, max: 30, step: 1, value: rule.rate });
+          r.addEventListener('input', () => { rule.rate = +r.value; rate.firstChild.textContent = tr("Presses per second") + ': ' + rule.rate; saveRules(); });
+          rate.appendChild(r); grid.appendChild(rate);
+        }
+        card.appendChild(grid);
+        if (rule.mode !== 'macro') {
+          const chips = el('div', 'out-chips');
+          chips.appendChild(el('span', 'row-desc', tr("Presses") + ':'));
+          rule.outputs.forEach(a => {
+            const chip = el('span', 'out-chip', outLabel(a));
+            const x = el('button', '', '×'); x.type = 'button'; x.setAttribute('aria-label', tr("Remove"));
+            x.addEventListener('click', () => { rule.outputs = rule.outputs.filter(o => o !== a); commit(true); });
+            chip.appendChild(x); chips.appendChild(chip);
+          });
+          const add = el('select', 'field out-add'); add.appendChild(new Option(tr("+ Add a control"), ''));
+          for (const [a, label] of KEY_ACTIONS) if (!rule.outputs.includes(a)) add.appendChild(new Option(label, a));
+          add.addEventListener('change', () => { if (add.value && rule.outputs.length < 12) { rule.outputs.push(add.value); commit(true); } });
+          chips.appendChild(add);
+          card.appendChild(chips);
+        } else {
+          const area = el('textarea', 'code'); area.value = rule.macro; area.spellcheck = false; area.maxLength = 4000;
+          area.placeholder = '# one step per line\npress CROSS 80\nwait 120\npress R1+CROSS 60';
+          const err = el('p', 'hint error');
+          const check = () => { const r = Studio.parseMacro(area.value); err.textContent = r.error ? tr("Line {line}: {message}", { line: r.line, message: tr(r.error) }) : ''; };
+          area.addEventListener('input', () => { rule.macro = area.value; check(); });
+          area.addEventListener('change', () => { saveRules(); studioReset(); });
+          check();
+          const loop = UI.check(tr("Repeat while the trigger is held"), '', rule.loop, v => { rule.loop = v; commit(); });
+          card.append(el('p', 'row-desc', tr("One step per line: press CROSS+R1 80 holds both for 80 ms, wait 120 pauses. # starts a note.")), area, err, loop);
+        }
+        root.appendChild(card);
+      });
+      const addRule = UI.button(tr("Add a rule"), 'primary', () => {
+        if (studio.rules.length >= 50) return toast(tr("That is the most rules this page keeps."));
+        studio.rules.push({ id: '', name: '', enabled: true, trigger: '', mode: 'hold', outputs: [], rate: 12, macro: '', loop: false });
+        studio.rules = Studio.sanitizeRules(studio.rules); commit(true);
+      });
+      const bar = el('div', 'studio-actions'); bar.appendChild(addRule); root.appendChild(bar);
+
+      // ---- scripts
+      root.appendChild(el('h3', 'studio-sub', tr("Scripts")));
+      const warn = el('p', 'hint', tr("Scripts are small JavaScript programs for anything rules cannot do. They run in a sandbox with no network and no access to this page, but only switch on ones you wrote or trust."));
+      root.appendChild(warn);
+      if (safeMode) root.appendChild(el('p', 'hint error', tr("Safe mode is on, so scripts and custom CSS are off.")));
+      const ref = el('details', 'api-ref'); ref.appendChild(el('summary', '', tr("What a script can use")));
+      ref.appendChild(el('pre', '', API_REFERENCE()));
+      root.appendChild(ref);
+
+      const consoles = new Map();
+      studio.scripts.forEach((s, index) => {
+        const card = el('div', 'rule-card' + (s.enabled ? '' : ' off'));
+        const head = el('div', 'rule-head');
+        const name = el('input', 'field'); name.type = 'text'; name.maxLength = 60; name.value = s.name; name.placeholder = tr("Name this script");
+        name.addEventListener('change', () => { s.name = name.value; saveScripts(); });
+        const on = el('input', 'check'); on.type = 'checkbox'; on.checked = s.enabled; on.title = tr("On");
+        on.addEventListener('change', () => { s.enabled = on.checked; saveScripts(); scriptsSync(); renderCustomPage(); });
+        const stateLabel = el('span', 'badge');
+        const paintState = () => {
+          const rt = scriptRt.get(s.id), last = lastScriptStatus.get(s.id);
+          stateLabel.className = 'badge' + (last && last.status === 'error' ? ' warn' : '');
+          stateLabel.textContent = rt ? (rt.status === 'running' ? tr("Running") : tr("Starting")) : last && last.status === 'error' ? tr("Stopped: error") : s.enabled ? tr("Starting") : tr("Off");
+        };
+        paintState();
+        head.append(name, on, stateLabel,
+          UI.button(tr("Restart"), '', () => { s.enabled = true; saveScripts(); scriptRestart(s.id); renderCustomPage(); }),
+          UI.button(tr("Delete"), 'danger', () => { scriptStop(s.id); studio.scripts.splice(index, 1); saveScripts(); renderCustomPage(); }));
+        card.appendChild(head);
+        const area = el('textarea', 'code'); area.value = s.code; area.spellcheck = false; area.maxLength = 40000;
+        area.placeholder = "on('key', (code, down) => {\n  if (code === 'Mouse0' && down) tap('CROSS');\n});";
+        area.addEventListener('keydown', e => {
+          if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); const { selectionStart: a, selectionEnd: b } = area; area.setRangeText('  ', a, b, 'end'); area.dispatchEvent(new Event('input')); }
+        });
+        area.addEventListener('input', () => { s.code = area.value; });
+        area.addEventListener('change', () => { saveScripts(); if (s.enabled) scriptRestart(s.id); });
+        card.appendChild(area);
+        const row = el('div', 'rule-head');
+        const ex = el('select', 'field'); ex.appendChild(new Option(tr("Insert an example…"), ''));
+        SCRIPT_EXAMPLES().forEach(([n], i) => ex.appendChild(new Option(n, String(i))));
+        ex.addEventListener('change', () => {
+          if (ex.value === '') return;
+          const [, code] = SCRIPT_EXAMPLES()[+ex.value];
+          if (area.value.trim() && !confirm(tr("Replace this script with the example?"))) { ex.value = ''; return; }
+          s.code = area.value = code; saveScripts(); if (s.enabled) scriptRestart(s.id); ex.value = '';
+        });
+        row.appendChild(ex); card.appendChild(row);
+        const consoleBox = el('pre', 'console');
+        const paintLog = () => {
+          const rt = scriptRt.get(s.id), last = lastScriptStatus.get(s.id);
+          consoleBox.textContent = '';
+          const lines = rt ? rt.log : [];
+          for (const l of lines) consoleBox.appendChild(el('div', l.isError ? 'err' : '', l.text));
+          if (!rt && last && last.message) consoleBox.appendChild(el('div', 'err', last.message));
+          consoleBox.hidden = !consoleBox.childNodes.length;
+          consoleBox.scrollTop = consoleBox.scrollHeight;
+        };
+        paintLog();
+        consoles.set(s.id, { paintLog, paintState });
+        const rt = scriptRt.get(s.id); if (rt) rt.onLog = paintLog;
+        card.appendChild(consoleBox);
+        root.appendChild(card);
+      });
+      scriptStatusHook = () => { for (const [id, c] of consoles) { const rt = scriptRt.get(id); if (rt) rt.onLog = c.paintLog; c.paintLog(); c.paintState(); } };
+      const addScript = UI.button(tr("Add a script"), 'primary', () => {
+        if (studio.scripts.length >= 20) return toast(tr("That is the most scripts this page keeps."));
+        studio.scripts.push({ id: newId('s'), name: '', code: '', enabled: false });
+        studio.scripts = Studio.sanitizeScripts(studio.scripts, false);
+        saveScripts(); renderCustomPage();
+      });
+      const bar2 = el('div', 'studio-actions'); bar2.appendChild(addScript); root.appendChild(bar2);
+    }
+
+    // ---------------------------------------------------------------- studio: start
+
+    function studioPage(page) {
+      if (page === 'presets') renderPresetsPage();
+      else if (page === 'mouse') renderMousePage();
+      else if (page === 'custom') renderCustomPage();
+      else if (page === 'look') renderLookPage();
+    }
+    window.addEventListener('beforeunload', () => { try { if (mouseState.captured) mouseRelease(); } catch (e) { /* leaving */ } });
+    applyLook();
+    scriptsSync();
+    menuPresetRefresh();
+    mouseHudRefresh();
+
     renderExperiments();
     if (experimentOn('hid')) hidStart();
     if (experimentOn('motion')) motionStart();
@@ -6442,10 +8491,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     function showPage(page) {
       for (const tab of $$('.nav-item')) tab.setAttribute('aria-selected', String(tab.dataset.page === page));
       for (const section of $$('.settings-pages section')) section.hidden = section.dataset.page !== page;
+      studioPage(page);
     }
     for (const tab of $$('.nav-item')) tab.addEventListener('click', () => showPage(tab.dataset.page));
     function openSettings(page) {
-      releaseScreen(); heldKeys.clear(); Object.assign(keySource, blankSource(keySource.pad));
+      releaseScreen(); heldKeys.clear(); Object.assign(keySource, blankSource(keySource.pad)); studioReset();
       $('#home').hidden = true; padView.hidden = true;
       document.body.classList.remove('in-pad'); $('#settingsView').hidden = false;
       showPage(page || 'device');
@@ -6481,6 +8531,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         releaseScreen();
         heldKeys.clear();
         Object.assign(keySource, blankSource(keySource.pad));
+        studioReset();
         motionLeave(phoneMotion);
         for (const link of hidLinks.values()) motionLeave(link.motion);
         for (const pad of claimedPads()) {
@@ -6501,6 +8552,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     function frame(t) {
       pollGamepads(t);
+      // Mouse, rules, scripts and the light bar must never stop the frame loop, and with it the input.
+      try { studioTick(t); } catch (e) { console.error(e); }
       flush(t);
       measurePing(t);
       driveRumble(t);

@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.4.0 — Unreleased
+
+Presets, mouse control, custom controls and looks. See [Studio](docs/studio.md).
+
+- **Presets.** Save the keys, mouse settings, custom controls and scripts as a named preset (a GTA V one, a
+  Detroit one, as many as you like). Switch from Settings, from the Options menu or with PageUp and PageDown
+  while playing. Export and import presets as files. Starter presets for GTA V and Detroit: Become Human are
+  included. Imported scripts always start switched off.
+- **Mouse look.** Capture the mouse (F2) and moving it turns the right stick, the left stick or the
+  touchpad. Sensitivity, curve, smoothing and a small dead-zone fix are adjustable.
+- **Mouse buttons and the wheel can be bound** in the keyboard layout like any key. Left click is R2 and right
+  click is L2 by default in the GTA V starter.
+- **Custom controls.** Rules turn one key, mouse button or wheel notch into one or more controls: hold,
+  toggle, turbo or a timed macro. For anything more, write a script in the Custom controls page; it runs in
+  a sandbox with no network or storage and is stopped if it stops answering.
+- **Looks.** Light and dark themes (or follow the device), ready-made colour schemes, and your own wallpaper:
+  a picture, GIF, video, web address, colour or gradient, plus optional custom CSS.
+- **Light bar.** Choose the colour of the touchpad's glowing strip and the screen-edge glow: solid, rainbow,
+  breathing, or reacting to presses. A linked DualShock 4 or DualSense can show it too.
+- `?safe` in the address turns custom CSS, wallpaper and scripts off if a look ever makes the page unusable.
+
 ## 1.3.1 — 2026-10-24
 
 - Arabic and Brazilian Portuguese for the web interface and PS4 app.

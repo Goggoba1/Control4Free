@@ -59,6 +59,9 @@ sees a virtual DualShock 4, which provides:
 - **Test controllers on the PS4.** Press **Options** in the app to see what each signed-in user's controller
   sends: buttons, sticks, analog triggers, touchpad and motion. Check connection latency and test rumble,
   light-bar colours and orientation. See [Testing controllers](docs/playing.md#testing-controllers-on-the-ps4).
+- **Presets, mouse look and custom controls.** Save a setup per game, play with a mouse (look, click and wheel
+  bindable like keys), add rules, macros and sandboxed scripts, and choose a theme, wallpaper and light-bar colour.
+  See [Studio](docs/studio.md).
 - **Starts by itself.** One button in the app sets up GoldHEN's AutoRun, so Control4Free is ready after
   every restart.
 - **On your phone's home screen**, like an app.
@@ -112,6 +115,7 @@ New to GoldHEN packages? The **[installation guide](docs/installation.md)** walk
 
 - **[Installation](docs/installation.md)**: requirements, installing, auto-start, updating, uninstalling.
 - **[Playing](docs/playing.md)**: signing in, touch, keyboard and gamepads, the layout editor, settings.
+- **[Studio](docs/studio.md)**: presets, mouse control, custom controls, themes, wallpapers and the light bar.
 - **[Gamepad mapping](docs/gamepad-mapping.md)**: profiles, calibration and using several input devices together.
 - **[HDMI-CEC navigation](docs/hdmi-cec.md)**: using your TV remote in the PS4 app.
 - **[Troubleshooting](docs/troubleshooting.md)**: the messages you might see and what to do about each.
