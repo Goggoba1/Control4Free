@@ -1323,6 +1323,10 @@
     /* Wallpaper: one fixed layer under every screen. While one is set, the built-in backdrops step aside. */
     #wallpaper { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; display: none; background: var(--wp-bg, transparent); }
     html[data-wp] #wallpaper { display: block; }
+    /* Dims the whole page after a while without input, to save a phone's battery and its screen; any input wakes it. */
+    #idleVeil { position: fixed; inset: 0; z-index: 90; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
+    #idleVeil.on { opacity: .88; }
+    .pad-area .ctl { opacity: var(--pad-opacity, 1); }
     html[data-wp] .backdrop { display: none; }
     html[data-wp-pad] .pad-view { background: transparent; }
     #wallpaper .wp-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: var(--wp-fit, cover); filter: blur(var(--wp-blur, 0px)); transform: scale(var(--wp-zoom, 1)); }
@@ -1383,6 +1387,7 @@
     html[data-theme="light"] .clock, html[data-theme="light"] .page-title { color: var(--text); text-shadow: none; }
 
     /* Settings pages added by the studio */
+    .key-optional { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
     .studio-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
     .studio-actions .field { width: min(280px, 100%); }
     .studio-sub { margin: 26px 0 0; font-size: 18px; font-weight: 400; }
@@ -1404,6 +1409,23 @@
     .badge { display: inline-block; margin-inline-start: 8px; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 400; vertical-align: middle; background: color-mix(in srgb, var(--accent) 28%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
     .badge.warn { background: rgba(255, 208, 77, .2); box-shadow: inset 0 0 0 1px rgba(255, 208, 77, .6); }
 
+    .tester-buttons { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin: 12px 0; }
+    .tester-chip { padding: 8px 6px; border-radius: 10px; text-align: center; font-size: 13px; border: 1px solid var(--line, rgba(128,128,128,.35)); opacity: .6; transition: background .05s; }
+    .tester-chip.on { background: var(--accent, #3b82f6); color: #fff; opacity: 1; border-color: transparent; }
+    .tester-sticks { display: flex; flex-wrap: wrap; gap: 20px; margin: 12px 0; align-items: center; }
+    .tester-stick { position: relative; width: 96px; height: 96px; border-radius: 50%; border: 1px solid var(--line, rgba(128,128,128,.4)); }
+    .tester-stick i { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accent, #3b82f6); left: 50%; top: 50%; }
+    .tester-bar { width: 96px; height: 10px; border-radius: 5px; border: 1px solid var(--line, rgba(128,128,128,.4)); overflow: hidden; }
+    .tester-bar i { display: block; height: 100%; width: 0; background: var(--accent, #3b82f6); }
+    .tester-label { font-size: 12px; opacity: .75; margin-top: 4px; text-align: center; }
+    .preset-keys { margin-top: 8px; font-size: 13px; }
+    .preset-keys summary { cursor: pointer; color: var(--accent); }
+    .preset-keylist { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin: 8px 0 0; }
+    .preset-keylist dt { opacity: .75; }
+    .preset-keylist dd { margin: 0; font-weight: 600; }
+    .preset-search { width: 100%; margin-top: 8px; }
+    .preset-none { color: var(--muted, inherit); opacity: .75; margin: 12px 0; }
+    .preset-item[hidden] { display: none; }
     .preset-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
     .preset-item { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; padding: 14px 18px; border-radius: 6px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-soft); }
     .preset-item.active { box-shadow: inset 0 0 0 2px var(--accent); }
@@ -1437,6 +1459,10 @@
 
     /* In-game mouse control */
     .mouse-hud { position: absolute; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; z-index: 6; transform: translateX(-50%); max-width: 92vw; height: 32px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--panel-strong); box-shadow: inset 0 0 0 1px var(--line), 0 6px 20px -8px rgba(0, 0, 0, .7); color: var(--text); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .viewer-hud { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 10px; z-index: 6; max-width: 70vw; padding: 6px 12px; border-radius: 10px; background: var(--panel-strong); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; pointer-events: none; white-space: pre; }
+    .rec-hud { bottom: auto; top: max(10px, env(safe-area-inset-top)); background: #b3203a; color: #fff; box-shadow: 0 6px 20px -8px rgba(0, 0, 0, .7); }
+    .rec-hud::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 9px; border-radius: 50%; background: #fff; animation: rec-blink 1s steps(2, start) infinite; }
+    @keyframes rec-blink { to { opacity: .2; } }
     .mouse-hud[data-state="on"] { box-shadow: inset 0 0 0 2px var(--accent), 0 0 18px -4px var(--accent); }
     .pad-view.mouse-on { cursor: none; }
     .pad-view.mouse-on .touchpad { cursor: none; }
@@ -1542,6 +1568,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
   <div id="wallpaper" aria-hidden="true"></div>
+  <div id="idleVeil" aria-hidden="true"></div>
   <aside class="solidarity" id="solidarity" aria-label="Free Palestine">
     <span>Free Palestine</span>
     <span class="solidarity-flags">
@@ -1686,6 +1713,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
 
     <button class="mouse-hud" id="mouseHud" type="button" hidden></button>
+    <button class="mouse-hud rec-hud" id="recHud" type="button" hidden></button>
+    <div class="viewer-hud" id="viewerHud" aria-hidden="true" hidden></div>
 
     <!-- Layout editor: the bar can be dragged by its grip; the panel follows the selected control -->
     <div class="layout-bar" id="layoutBar" hidden>
@@ -1736,6 +1765,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <button class="nav-item" role="tab" data-page="keyboard" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg><span data-i18n="Keyboard">Keyboard</span></button>
         <button class="nav-item" role="tab" data-page="mouse" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="5.5"/><path d="M12 2.5v7M6.5 9.5h11"/></svg><span data-i18n="Mouse">Mouse</span></button>
         <button class="nav-item" role="tab" data-page="custom" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span data-i18n="Custom controls">Custom controls</span></button>
+        <button class="nav-item" role="tab" data-page="motion" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M3 9l-1.5 3L3 15M21 9l1.5 3L21 15"/></svg><span data-i18n="Motion">Motion</span></button>
+        <button class="nav-item" role="tab" data-page="tester" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="Tester">Tester</span></button>
         <button class="nav-item" role="tab" data-page="gamepads" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 4.8 6.4l-1 3.4a2.6 2.6 0 0 1-4.4 1.2L14.4 16H9.6l-2 2a2.6 2.6 0 0 1-4.4-1.2l-1-3.4A5 5 0 0 1 7 7z"/><path d="M7.5 10v3M6 11.5h3"/></svg><span data-i18n="Gamepads">Gamepads</span></button>
         <button class="nav-item" role="tab" data-page="look" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.6-1.2-1.7-1.2-3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.2" r="1.2"/><circle cx="15.3" cy="7.6" r="1.2"/></svg><span data-i18n="Appearance">Appearance</span></button>
         <button class="nav-item" role="tab" data-page="experimental" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5l-5.4 8.7A1.9 1.9 0 0 0 6.2 21h11.6a1.9 1.9 0 0 0 1.6-2.8L14 9.5V3"/><path d="M7.4 15h9.2"/></svg><span data-i18n="Experimental">Experimental</span></button>
@@ -1756,6 +1787,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h2 class="page-title" data-i18n="Custom controls">Custom controls</h2>
           <p class="hint" data-i18n="Make a key or mouse button do more than one thing: hold several buttons, toggle, rapid-fire or play a macro. Or write a script for full control.">Make a key or mouse button do more than one thing: hold several buttons, toggle, rapid-fire or play a macro. Or write a script for full control.</p>
           <div id="customRoot"></div>
+        </section>
+        <section data-page="motion" hidden>
+          <h2 class="page-title" data-i18n="Motion">Motion</h2>
+          <p class="hint" data-i18n="Shake the PS4 controller for games that ask for it, with a key, a mouse flick or a script.">Shake the PS4 controller for games that ask for it, with a key, a mouse flick or a script.</p>
+          <div id="motionRoot"></div>
+        </section>
+        <section data-page="tester" hidden>
+          <h2 class="page-title" data-i18n="Tester">Tester</h2>
+          <p class="hint" data-i18n="See what is being sent to the PS4 right now. Here it shows touch and real gamepads; keys and the mouse only count on the controller screen, so turn on the readout below to watch them while you play.">See what is being sent to the PS4 right now. Here it shows touch and real gamepads; keys and the mouse only count on the controller screen, so turn on the readout below to watch them while you play.</p>
+          <div id="testerRoot"></div>
         </section>
         <section data-page="look" hidden>
           <h2 class="page-title" data-i18n="Appearance">Appearance</h2>
@@ -2509,7 +2550,83 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "line {line}": "linha {line}",
     "look": "visual",
     "mouse look": "olhar com o mouse",
-    "scripts": "scripts"
+    "scripts": "scripts",
+    "A key held for slower aiming, a key for walking, and keys that build up to full speed. Each key can be a mouse button too.": "Uma tecla segurada para mirar mais devagar, uma tecla para andar e teclas que aceleram até a velocidade máxima. Cada tecla também pode ser um botão do mouse.",
+    "Back up": "Backup",
+    "Back up everything": "Fazer backup de tudo",
+    "Backup restored. Scripts are switched off until you turn them on.": "Backup restaurado. Os scripts ficam desligados até você ligá-los.",
+    "Backup saved.": "Backup salvo.",
+    "Build up speed": "Aceleração gradual",
+    "Control opacity": "Opacidade dos controles",
+    "Controller screen": "Tela do controle",
+    "Darkens the screen after a while without input, to save battery. Any touch, key or controller input wakes it.": "Escurece a tela depois de um tempo sem uso, para poupar bateria. Qualquer toque, tecla ou comando do controle a acorda.",
+    "Dim when idle": "Escurecer quando parado",
+    "How long a movement key takes to reach full tilt. 0 is instant. Letting go is always instant.": "Quanto tempo uma tecla de movimento leva para inclinar o analógico por completo. 0 é instantâneo. Soltar é sempre instantâneo.",
+    "Makes the on-screen buttons see-through so a wallpaper shows.": "Deixa os botões da tela transparentes para o papel de parede aparecer.",
+    "Never": "Nunca",
+    "Nothing was recorded. Press the controls you want, then stop.": "Nada foi gravado. Aperte os comandos que quiser e depois pare.",
+    "One file with your keys, mouse, custom controls, scripts, presets and look. Restore it on another device or after clearing this browser. A wallpaper file from this device is not included, and scripts come back switched off.": "Um arquivo com suas teclas, mouse, comandos personalizados, scripts, predefinições e visual. Restaure em outro aparelho ou depois de limpar este navegador. Um arquivo de papel de parede deste aparelho não é incluído, e os scripts voltam desligados.",
+    "Open a controller first. Then use ☰ → All settings → Custom controls to record.": "Abra um controle primeiro. Depois use ☰ → Todas as configurações → Comandos personalizados para gravar.",
+    "Precision and keyboard movement": "Precisão e movimento pelo teclado",
+    "Precision key": "Tecla de precisão",
+    "Precision speed": "Velocidade de precisão",
+    "Press the controls on the controller screen. The macro is what you pressed, with the same timing.": "Aperte os comandos na tela do controle. A macro é o que você apertou, com o mesmo tempo.",
+    "Record": "Gravar",
+    "Recorded.": "Gravado.",
+    "Recording. Press the controls you want, then tap here to stop.": "Gravando. Aperte os comandos que quiser e toque aqui para parar.",
+    "Replace the keys, mouse, custom controls, presets and look on this device with the ones in this backup?": "Substituir as teclas, o mouse, os comandos personalizados, as predefinições e o visual deste aparelho pelos deste backup?",
+    "Restore a backup": "Restaurar um backup",
+    "That is a whole backup. Use Restore a backup, further down this page.": "Este é um backup completo. Use Restaurar um backup, mais abaixo nesta página.",
+    "That is not a Control4Free backup.": "Este não é um backup do Control4Free.",
+    "Walk key": "Tecla de andar",
+    "Walk speed": "Velocidade de andar",
+    "While held, the keys move the left stick only part of the way, so the character walks.": "Enquanto segurada, as teclas movem o analógico esquerdo só até certo ponto, e o personagem anda.",
+    "While held, the mouse is slower, for aiming. It does nothing if no key is chosen.": "Enquanto segurada, o mouse fica mais lento, para mirar. Não faz nada se nenhuma tecla for escolhida.",
+    "{n} minutes": "{n} minutos",
+    "{n} seconds": "{n} segundos",
+    "Flick sensitivity": "Sensibilidade do movimento rápido",
+    "Flick the mouse to shake": "Sacudir com um movimento rápido do mouse",
+    "Higher is easier to trigger. If aiming sets it off by accident, lower it.": "Quanto maior, mais fácil de acionar. Se a mira o acionar sem querer, diminua.",
+    "How hard the controller is pushed, in G. Games differ in how much they want.": "Com que força o controle é empurrado, em G. Cada jogo pede uma força diferente.",
+    "If the wallpaper is dark and the mode is light (or the other way round), the page switches to the palette that can be read.": "Se o papel de parede for escuro e o modo claro (ou o contrário), a página troca para a paleta que dá para ler.",
+    "Keep text readable on the wallpaper": "Manter o texto legível sobre o papel de parede",
+    "Mouse flick": "Movimento rápido do mouse",
+    "Nothing (only clicks, wheel and flicks)": "Nada (só cliques, roda e movimentos rápidos)",
+    "On the Custom controls page, add a rule and pick a shake as the thing it does: a key, a mouse button or the wheel then shakes the controller. A macro can use SHAKE_LEFT, SHAKE_RIGHT, SHAKE_UP, SHAKE_DOWN, SHAKE_FORWARD and SHAKE_BACK like any button, and a script can call shake('left').": "Na página Comandos personalizados, crie uma regra e escolha uma sacudida como ação: uma tecla, um botão do mouse ou a roda passa a sacudir o controle. Uma macro pode usar SHAKE_LEFT, SHAKE_RIGHT, SHAKE_UP, SHAKE_DOWN, SHAKE_FORWARD e SHAKE_BACK como qualquer botão, e um script pode chamar shake('left').",
+    "Open a controller first (the shake goes to the one you are using), then try each one while the game is waiting for it.": "Abra um controle primeiro (a sacudida vai para o que você está usando) e teste cada uma enquanto o jogo espera por ela.",
+    "Open a controller screen first. A shake goes to the PS4 controller you are using.": "Abra primeiro a tela de um controle. A sacudida vai para o controle do PS4 que você está usando.",
+    "Shake": "Sacudir",
+    "Shake back": "Sacudir para trás",
+    "Shake down": "Sacudir para baixo",
+    "Shake forward": "Sacudir para a frente",
+    "Shake left": "Sacudir para a esquerda",
+    "Shake right": "Sacudir para a direita",
+    "Shake the PS4 controller for games that ask for it, with a key, a mouse flick or a script.": "Sacuda o controle do PS4 nos jogos que pedem isso, com uma tecla, um movimento rápido do mouse ou um script.",
+    "Shake up": "Sacudir para cima",
+    "Some games, Detroit: Become Human among them, ask for the controller to be shaken or moved. A shake is a short burst of motion sent to the PS4 controller you are using. It needs a payload that takes motion.": "Alguns jogos, como Detroit: Become Human, pedem que o controle seja sacudido ou movido. Uma sacudida é uma rajada curta de movimento enviada ao controle do PS4 que você usa. Exige um payload que aceite movimento.",
+    "Speed of one swing": "Velocidade de uma balançada",
+    "Strength": "Força",
+    "Swings per shake": "Balançadas por sacudida",
+    "The time for a swing out and back. Lower is quicker.": "O tempo de uma balançada, ida e volta. Menor é mais rápido.",
+    "This PS4 payload does not take motion, so shaking does nothing.": "Este payload do PS4 não aceita movimento, então sacudir não faz nada.",
+    "Try a shake": "Testar uma sacudida",
+    "Use it from your own controls": "Use nos seus próprios comandos",
+    "While the mouse is captured, a quick flick of it shakes the controller that way. Set \"Mouse movement drives\" to Nothing on the Mouse page if you only want flicks.": "Com o mouse capturado, um movimento rápido sacode o controle nessa direção. Defina \"O movimento do mouse controla\" como Nada na página Mouse se quiser só os movimentos rápidos.",
+    "Tester": "Testador",
+    "See what is being sent to the PS4 right now. Here it shows touch and real gamepads; keys and the mouse only count on the controller screen, so turn on the readout below to watch them while you play.": "Veja o que está sendo enviado ao PS4 agora. Aqui aparecem o toque e os controles reais; teclas e mouse só valem na tela do controle, então ative o painel abaixo para vê-los enquanto joga.",
+    "Search presets": "Buscar predefinições",
+    "No preset matches that.": "Nenhuma predefinição corresponde.",
+    "No controller is open. Open one from the first screen, then come back.": "Nenhum controle está aberto. Abra um na primeira tela e volte.",
+    "Live": "Ao vivo",
+    "On the controller screen": "Na tela do controle",
+    "Show the buttons being pressed": "Mostrar os botões pressionados",
+    "A small readout at the top left of the controller screen. Handy for checking a preset or a custom control while you play.": "Um pequeno painel no canto superior esquerdo da tela do controle. Útil para conferir uma predefinição ou um comando personalizado enquanto você joga.",
+    "Raise the sensitivity": "Aumentar a sensibilidade",
+    "Lower the sensitivity": "Diminuir a sensibilidade",
+    "Pressed while playing. Each press adds about 15%. Not set until you pick a key.": "Pressionada durante o jogo. Cada toque soma cerca de 15%. Sem tecla até você escolher uma.",
+    "Pressed while playing. Each press takes off about 13%. Not set until you pick a key.": "Pressionada durante o jogo. Cada toque tira cerca de 13%. Sem tecla até você escolher uma.",
+    "Mouse sensitivity: {value}": "Sensibilidade do mouse: {value}",
+    "Show the keys": "Mostrar as teclas"
   },
   "ar": {
     "Touchpad": "لوحة اللمس",
@@ -3133,7 +3250,83 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "line {line}": "السطر {line}",
     "look": "المظهر",
     "mouse look": "نظر بالماوس",
-    "scripts": "سكربتات"
+    "scripts": "سكربتات",
+    "A key held for slower aiming, a key for walking, and keys that build up to full speed. Each key can be a mouse button too.": "مفتاح يُضغط باستمرار للتصويب ببطء، ومفتاح للمشي، ومفاتيح تتدرّج حتى السرعة القصوى. يمكن أن يكون كل مفتاح زر ماوس أيضًا.",
+    "Back up": "نسخ احتياطي",
+    "Back up everything": "نسخ كل شيء احتياطيًا",
+    "Backup restored. Scripts are switched off until you turn them on.": "تمت استعادة النسخة الاحتياطية. تبقى السكربتات متوقفة حتى تشغّلها.",
+    "Backup saved.": "تم حفظ النسخة الاحتياطية.",
+    "Build up speed": "التسارع التدريجي",
+    "Control opacity": "شفافية أزرار التحكم",
+    "Controller screen": "شاشة يد التحكم",
+    "Darkens the screen after a while without input, to save battery. Any touch, key or controller input wakes it.": "تُعتّم الشاشة بعد مدة دون إدخال لتوفير البطارية. أي لمسة أو مفتاح أو إدخال من يد التحكم يوقظها.",
+    "Dim when idle": "التعتيم عند الخمول",
+    "How long a movement key takes to reach full tilt. 0 is instant. Letting go is always instant.": "المدة التي يحتاجها مفتاح الحركة ليصل بالعصا إلى أقصى ميل. القيمة 0 فورية. والتحرير فوري دائمًا.",
+    "Makes the on-screen buttons see-through so a wallpaper shows.": "يجعل الأزرار على الشاشة شفافة لتظهر الخلفية.",
+    "Never": "أبدًا",
+    "Nothing was recorded. Press the controls you want, then stop.": "لم يُسجَّل شيء. اضغط عناصر التحكم التي تريدها ثم أوقف التسجيل.",
+    "One file with your keys, mouse, custom controls, scripts, presets and look. Restore it on another device or after clearing this browser. A wallpaper file from this device is not included, and scripts come back switched off.": "ملف واحد يضم مفاتيحك والماوس وعناصر التحكم المخصصة والسكربتات والإعدادات المسبقة والمظهر. استعده على جهاز آخر أو بعد مسح هذا المتصفح. لا يشمل ملف الخلفية من هذا الجهاز، وتعود السكربتات متوقفة.",
+    "Open a controller first. Then use ☰ → All settings → Custom controls to record.": "افتح يد تحكم أولًا. ثم استخدم ☰ ← كل الإعدادات ← عناصر تحكم مخصصة للتسجيل.",
+    "Precision and keyboard movement": "الدقة والحركة بلوحة المفاتيح",
+    "Precision key": "مفتاح الدقة",
+    "Precision speed": "سرعة الدقة",
+    "Press the controls on the controller screen. The macro is what you pressed, with the same timing.": "اضغط عناصر التحكم على شاشة يد التحكم. الماكرو هو ما ضغطته بالتوقيت نفسه.",
+    "Record": "تسجيل",
+    "Recorded.": "تم التسجيل.",
+    "Recording. Press the controls you want, then tap here to stop.": "جارٍ التسجيل. اضغط عناصر التحكم التي تريدها ثم المس هنا للإيقاف.",
+    "Replace the keys, mouse, custom controls, presets and look on this device with the ones in this backup?": "هل تريد استبدال المفاتيح والماوس وعناصر التحكم المخصصة والإعدادات المسبقة والمظهر على هذا الجهاز بما في هذه النسخة الاحتياطية؟",
+    "Restore a backup": "استعادة نسخة احتياطية",
+    "That is a whole backup. Use Restore a backup, further down this page.": "هذه نسخة احتياطية كاملة. استخدم «استعادة نسخة احتياطية» أسفل هذه الصفحة.",
+    "That is not a Control4Free backup.": "هذه ليست نسخة احتياطية من Control4Free.",
+    "Walk key": "مفتاح المشي",
+    "Walk speed": "سرعة المشي",
+    "While held, the keys move the left stick only part of the way, so the character walks.": "ما دام مضغوطًا تحرّك المفاتيح العصا اليسرى جزءًا من المسافة فقط، فيمشي اللاعب.",
+    "While held, the mouse is slower, for aiming. It does nothing if no key is chosen.": "ما دام مضغوطًا يصبح الماوس أبطأ للتصويب. لا يفعل شيئًا إن لم يُختر مفتاح.",
+    "{n} minutes": "{n} دقائق",
+    "{n} seconds": "{n} ثانية",
+    "Flick sensitivity": "حساسية الحركة السريعة",
+    "Flick the mouse to shake": "اهتزاز اليد بحركة سريعة للماوس",
+    "Higher is easier to trigger. If aiming sets it off by accident, lower it.": "كلما زادت القيمة سهل التفعيل. إذا فعّله التصويب بالخطأ فخفّضها.",
+    "How hard the controller is pushed, in G. Games differ in how much they want.": "مدى قوة دفع يد التحكم بوحدة G. تختلف الألعاب فيما تطلبه.",
+    "If the wallpaper is dark and the mode is light (or the other way round), the page switches to the palette that can be read.": "إذا كانت الخلفية داكنة والوضع فاتحًا (أو العكس) تتحول الصفحة إلى الألوان الأوضح للقراءة.",
+    "Keep text readable on the wallpaper": "إبقاء النص مقروءًا فوق الخلفية",
+    "Mouse flick": "حركة الماوس السريعة",
+    "Nothing (only clicks, wheel and flicks)": "لا شيء (النقرات والعجلة والحركات السريعة فقط)",
+    "On the Custom controls page, add a rule and pick a shake as the thing it does: a key, a mouse button or the wheel then shakes the controller. A macro can use SHAKE_LEFT, SHAKE_RIGHT, SHAKE_UP, SHAKE_DOWN, SHAKE_FORWARD and SHAKE_BACK like any button, and a script can call shake('left').": "في صفحة عناصر التحكم المخصصة، أضف قاعدة واختر اهتزازًا كفعلٍ لها: فيهزّ مفتاح أو زر ماوس أو العجلة يد التحكم. يمكن للماكرو استخدام SHAKE_LEFT وSHAKE_RIGHT وSHAKE_UP وSHAKE_DOWN وSHAKE_FORWARD وSHAKE_BACK كأي زر، ويمكن للسكربت استدعاء shake('left').",
+    "Open a controller first (the shake goes to the one you are using), then try each one while the game is waiting for it.": "افتح يد تحكم أولًا (يذهب الاهتزاز إلى اليد التي تستخدمها) ثم جرّب كل اهتزاز بينما تنتظره اللعبة.",
+    "Open a controller screen first. A shake goes to the PS4 controller you are using.": "افتح شاشة يد تحكم أولًا. يذهب الاهتزاز إلى يد PS4 التي تستخدمها.",
+    "Shake": "اهتزاز",
+    "Shake back": "اهتزاز للخلف",
+    "Shake down": "اهتزاز للأسفل",
+    "Shake forward": "اهتزاز للأمام",
+    "Shake left": "اهتزاز لليسار",
+    "Shake right": "اهتزاز لليمين",
+    "Shake the PS4 controller for games that ask for it, with a key, a mouse flick or a script.": "هُزّ يد PS4 في الألعاب التي تطلب ذلك، بمفتاح أو حركة ماوس سريعة أو سكربت.",
+    "Shake up": "اهتزاز للأعلى",
+    "Some games, Detroit: Become Human among them, ask for the controller to be shaken or moved. A shake is a short burst of motion sent to the PS4 controller you are using. It needs a payload that takes motion.": "بعض الألعاب، ومنها Detroit: Become Human، تطلب هزّ يد التحكم أو تحريكها. الاهتزاز دفعة حركة قصيرة تُرسل إلى يد PS4 التي تستخدمها. ويتطلب payload يدعم الحركة.",
+    "Speed of one swing": "سرعة الحركة الواحدة",
+    "Strength": "القوة",
+    "Swings per shake": "عدد الحركات في الاهتزاز الواحد",
+    "The time for a swing out and back. Lower is quicker.": "الزمن اللازم للذهاب والعودة. القيمة الأقل أسرع.",
+    "This PS4 payload does not take motion, so shaking does nothing.": "لا يدعم payload الـPS4 هذا الحركة، لذا لا يفعل الاهتزاز شيئًا.",
+    "Try a shake": "جرّب اهتزازًا",
+    "Use it from your own controls": "استخدمه من عناصر التحكم الخاصة بك",
+    "While the mouse is captured, a quick flick of it shakes the controller that way. Set \"Mouse movement drives\" to Nothing on the Mouse page if you only want flicks.": "عند التقاط الماوس، تهزّ حركة سريعة منه يد التحكم في ذلك الاتجاه. اضبط «حركة الماوس تتحكم في» على لا شيء في صفحة الماوس إن أردت الحركات السريعة فقط.",
+    "Tester": "الاختبار",
+    "See what is being sent to the PS4 right now. Here it shows touch and real gamepads; keys and the mouse only count on the controller screen, so turn on the readout below to watch them while you play.": "شاهد ما يُرسل إلى PS4 الآن. تظهر هنا اللمسات وأيدي التحكم الحقيقية؛ أما المفاتيح والماوس فلا تعمل إلا في شاشة يد التحكم، لذا فعّل اللوحة أدناه لمتابعتها أثناء اللعب.",
+    "Search presets": "ابحث في الإعدادات المسبقة",
+    "No preset matches that.": "لا يوجد إعداد مسبق مطابق.",
+    "No controller is open. Open one from the first screen, then come back.": "لا توجد يد تحكم مفتوحة. افتح واحدة من الشاشة الأولى ثم عد.",
+    "Live": "مباشر",
+    "On the controller screen": "على شاشة يد التحكم",
+    "Show the buttons being pressed": "إظهار الأزرار المضغوطة",
+    "A small readout at the top left of the controller screen. Handy for checking a preset or a custom control while you play.": "لوحة صغيرة في أعلى يسار شاشة يد التحكم. مفيدة لفحص إعداد مسبق أو عنصر تحكم مخصص أثناء اللعب.",
+    "Raise the sensitivity": "رفع الحساسية",
+    "Lower the sensitivity": "خفض الحساسية",
+    "Pressed while playing. Each press adds about 15%. Not set until you pick a key.": "تُضغط أثناء اللعب. كل ضغطة تضيف نحو 15٪. لا تعمل حتى تختار مفتاحًا.",
+    "Pressed while playing. Each press takes off about 13%. Not set until you pick a key.": "تُضغط أثناء اللعب. كل ضغطة تنقص نحو 13٪. لا تعمل حتى تختار مفتاحًا.",
+    "Mouse sensitivity: {value}": "حساسية الماوس: {value}",
+    "Show the keys": "إظهار المفاتيح"
   }
 };
     let saved = 'auto';
@@ -4472,14 +4665,39 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return names[code] || code.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'Num ');
     }
 
+    // Keys push a stick all the way, unless the walk key is held (a fraction of the way) or a ramp is set
+    // (it takes that long to get there). With neither, this is exactly a key pressing a stick to its end.
+    const keyStick = { walk: false, now: { lx: 0, ly: 0, rx: 0, ry: 0 }, goal: { lx: 0, ly: 0, rx: 0, ry: 0 } };
     function updateKeySticks() {
+      const m = studio.mouse, scale = keyStick.walk && m.walkKey ? m.walk : 1;
       for (const axis of ['lx', 'ly', 'rx', 'ry']) {
         let v = 0;
         for (const action of heldKeys.values()) {
           const s = STICK_ACTIONS[action];
           if (s && s[0] === axis) v += s[1];
         }
-        keySource[axis] = v === 0 ? 128 : v < 0 ? 0 : 255;
+        const goal = Math.max(-1, Math.min(1, v)) * (axis[0] === 'l' ? scale : 1);
+        keyStick.goal[axis] = goal;
+        // Letting go is always instant, like a stick springing back; getting there takes the ramp time.
+        const cur = keyStick.now[axis], same = Math.sign(goal) === Math.sign(cur);
+        if (!m.ramp || !goal || (same && Math.abs(goal) <= Math.abs(cur))) keyStick.now[axis] = goal;
+        else if (!same) keyStick.now[axis] = 0;
+        writeKeySticks(axis);
+      }
+    }
+    function writeKeySticks(axis) {
+      const v = keyStick.now[axis];
+      keySource[axis] = v === 0 ? 128 : (v === 1 ? 255 : v === -1 ? 0 : Math.round(Math.max(0, Math.min(255, 128 + v * (v < 0 ? 128 : 127)))));
+    }
+    function keyStickTick(dt) {
+      const ramp = studio.mouse.ramp;
+      if (!ramp) return;
+      for (const axis of ['lx', 'ly', 'rx', 'ry']) {
+        const goal = keyStick.goal[axis], at = keyStick.now[axis];
+        if (at === goal) continue;
+        const step = dt / ramp;
+        keyStick.now[axis] = at < goal ? Math.min(goal, at + step) : Math.max(goal, at - step);
+        writeKeySticks(axis);
       }
     }
 
@@ -4849,6 +5067,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return target === 'TOUCH' ? ['TOUCH', 'T_TL', 'T_TR', 'T_BL', 'T_BR'] : [target];
     }
     const KEY_ACTION_LABEL = Object.fromEntries(KEY_ACTIONS.map(([action, label]) => [action, label]));
+    // Shakes of the controller's motion sensors, for games that ask for them. [axis, direction] in the DualShock 4's own axes:
+    // x to the right, y up out of its face, z towards the player. They are used from rules, macros and scripts, not the keyboard layout.
+    const SHAKE_ACTIONS = { SHAKE_LEFT: [0, -1], SHAKE_RIGHT: [0, 1], SHAKE_UP: [1, 1], SHAKE_DOWN: [1, -1], SHAKE_FORWARD: [2, -1], SHAKE_BACK: [2, 1] };
+    Object.assign(KEY_ACTION_LABEL, { SHAKE_LEFT: tr("Shake left"), SHAKE_RIGHT: tr("Shake right"), SHAKE_UP: tr("Shake up"), SHAKE_DOWN: tr("Shake down"),
+      SHAKE_FORWARD: tr("Shake forward"), SHAKE_BACK: tr("Shake back") });
 
     // What the keyboard would do with these keys held, in the shape the picture draws.
     function keyboardState(map, down) {
@@ -6318,7 +6541,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       keySource.pad = pad;
       $('#home').hidden = true;
       $('#settingsView').hidden = true;
-      padView.hidden = false;
+      padView.hidden = false; viewerRefresh();
       document.body.classList.add('in-pad');
       fitFaceButtons();
       document.title = tr('Controller {number}', { number: pad + 1 }) + ' · Control4Free';
@@ -6333,6 +6556,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     function closePad() {
+      if (studioRt.recording) { studioRt.recording = null; recHudRefresh(); }
       editor.finish(true);
       releaseScreen();
       heldKeys.clear();
@@ -6344,7 +6568,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       primaryPad = -1;
       screenSource.pad = -1;
-      padView.hidden = true;
+      padView.hidden = true; viewerRefresh();
       document.body.classList.remove('in-pad');
       $('#home').hidden = false;
       document.title = 'Control4Free';
@@ -7022,7 +7246,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     function motionSend(pad, m, t) {
-      if (!status[pad].mine || t - motionSentAt[pad] < 16 || !m.fresh) return;
+      if (!status[pad].mine || t - motionSentAt[pad] < 16 || !m.fresh || (shake.on && shake.pad === pad)) return;
       m.fresh = false;
       const q = [m.q[1], m.q[2], m.q[3], m.q[0]];
       const params = [pad, ...q.map(v => Math.round(clamp(v, -1, 1) * 10000)),
@@ -7036,6 +7260,31 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (!send({ method: 'm', params: [pad, seq, ...params.slice(1)] })) return false;
       motionSeq[pad] = seq;
       return true;
+    }
+
+    // ---- shakes: a short burst of made-up motion, for games that want the controller shaken
+    const shake = { on: false, pad: -1, axis: 0, sign: 1, t0: 0, sentAt: 0, warned: false };
+    function shakeStart(name) {
+      const dir = SHAKE_ACTIONS[name];
+      if (!dir) return false;
+      const pad = primaryPad;
+      if (pad < 0 || !claimedPads().includes(pad)) { toast(tr("Open a controller screen first. A shake goes to the PS4 controller you are using.")); return false; }
+      if (!conn.motion) { if (!shake.warned) toast(tr("This PS4 payload does not take motion, so shaking does nothing.")); shake.warned = true; return false; }
+      Object.assign(shake, { on: true, pad, axis: dir[0], sign: dir[1], t0: now(), sentAt: 0 });
+      return true;
+    }
+    function shakeTick() {
+      if (!shake.on) return;
+      const t = now(), u = t - shake.t0, pad = shake.pad;
+      const sample = Studio.shakeSample(shake.axis, shake.sign, u, studio.motion);
+      if (!sample) { // over: still again
+        shake.on = false;
+        if (conn.motion) sendMotion([pad, 0, 0, 0, 10000, 0, 1000, 0, 0, 0, 0]);
+        return;
+      }
+      if (t - shake.sentAt < 16 || !conn.motion) return;
+      const k = v => Math.round(clamp(v, -16, 16) * 1000);
+      if (sendMotion([pad, 0, 0, 0, 10000, ...sample.accel.map(k), ...sample.gyro.map(v => Math.round(clamp(v, -35, 35) * 1000))])) { shake.sentAt = t; motionLive[pad] = true; }
     }
 
     // Each frame: linked controllers' rumble and colour, and motion for the controllers that have it.
@@ -7071,7 +7320,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     // Pure logic first: no DOM, storage or network, so tests can run it on its own.
     // studio:pure begin
-    const Studio = ((validKey, ACTIONS, defaultKeys) => {
+    // ACTIONS are the controls the keyboard layout binds; EXTRA are more things a rule, macro or script can do (shakes).
+    const Studio = ((validKey, ACTIONS, defaultKeys, EXTRA) => {
+      const DOABLE = ACTIONS.concat(EXTRA);
       const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
       const num = (v, lo, hi, fallback) => typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback;
       const pick = (v, list, fallback) => list.includes(v) ? v : fallback;
@@ -7086,16 +7337,40 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return id;
       };
 
+      // ---- motion: shaking the controller's sensors
+      const MOTION_DEFAULTS = { strength: 3.5, period: 150, cycles: 2 };
+      function sanitizeMotion(m) {
+        const o = isObj(m) ? m : {}, d = MOTION_DEFAULTS;
+        return { strength: Math.round(num(o.strength, 1, 8, d.strength) * 10) / 10, period: Math.round(num(o.period, 80, 400, d.period)), cycles: Math.round(num(o.cycles, 1, 5, d.cycles)) };
+      }
+      // One sample of a shake `u` ms in: the controller flat (1 G on y), pushed back and forth along one axis and twisted a little with it.
+      // Null once it is over.
+      function shakeSample(axis, sign, u, set) {
+        const dur = set.period * set.cycles;
+        if (!(u >= 0 && u < dur)) return null;
+        const phase = 2 * Math.PI * u / set.period, w = Math.sin(Math.PI * u / dur);
+        const accel = [0, 1, 0], gyro = [0, 0, 0];
+        accel[axis] += sign * set.strength * Math.sin(phase) * w;
+        gyro[(axis + 1) % 3] = sign * set.strength * 0.9 * Math.cos(phase) * w;
+        return { accel, gyro };
+      }
+
       // ---- mouse
-      const MOUSE_TARGETS = ['rs', 'ls', 'touch'];
-      const MOUSE_DEFAULTS = { enabled: false, target: 'rs', sensX: 10, sensY: 10, invertY: false, curve: 1.3, smooth: 0.3, anti: 0.08, autoCapture: true };
+      const MOUSE_TARGETS = ['rs', 'ls', 'touch', 'none'];
+      const MOUSE_DEFAULTS = { enabled: false, target: 'rs', sensX: 10, sensY: 10, invertY: false, curve: 1.3, smooth: 0.3, anti: 0.08, autoCapture: true,
+        precisionKey: '', precision: 0.4, walkKey: '', walk: 0.5, ramp: 0, flick: false, flickPower: 5 };
+      // A key for the settings that name one: empty, or a key the page can read.
+      const keyOrNone = (v, fallback) => typeof v === 'string' && (v === '' || validKey(v)) ? v : fallback;
       function sanitizeMouse(m) {
         const o = isObj(m) ? m : {};
         const d = MOUSE_DEFAULTS;
         return { enabled: flag(o.enabled, d.enabled), target: pick(o.target, MOUSE_TARGETS, d.target),
           sensX: num(o.sensX, 1, 40, d.sensX), sensY: num(o.sensY, 1, 40, d.sensY), invertY: flag(o.invertY, d.invertY),
           curve: num(o.curve, 1, 3, d.curve), smooth: num(o.smooth, 0, 0.9, d.smooth), anti: num(o.anti, 0, 0.5, d.anti),
-          autoCapture: flag(o.autoCapture, d.autoCapture) };
+          autoCapture: flag(o.autoCapture, d.autoCapture),
+          precisionKey: keyOrNone(o.precisionKey, d.precisionKey), precision: num(o.precision, 0.1, 1, d.precision),
+          walkKey: keyOrNone(o.walkKey, d.walkKey), walk: num(o.walk, 0.2, 0.9, d.walk), ramp: Math.round(num(o.ramp, 0, 600, d.ramp)),
+          flick: flag(o.flick, d.flick), flickPower: Math.round(num(o.flickPower, 1, 10, d.flickPower)) };
       }
       // Movement since the last frame (counts) -> a stick deflection from -1 to 1.
       // `sens` 10 reaches full tilt at one count per millisecond.
@@ -7122,7 +7397,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return { id: uniqueId(r.id, taken, 'r'), name: text(r.name, 60), enabled: r.enabled !== false,
           trigger: typeof r.trigger === 'string' && r.trigger && validKey(r.trigger) ? r.trigger : '',
           mode: r.mode,
-          outputs: Array.isArray(r.outputs) ? [...new Set(r.outputs.filter(a => ACTIONS.includes(a)))].slice(0, 12) : [],
+          outputs: Array.isArray(r.outputs) ? [...new Set(r.outputs.filter(a => DOABLE.includes(a)))].slice(0, 12) : [],
           rate: num(r.rate, 1, 30, 12), macro: text(r.macro, 4000), loop: r.loop === true };
       }
       function sanitizeRules(list) {
@@ -7145,7 +7420,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           };
           if (/^(press|hold)$/i.test(cmd)) {
             const actions = String(a || '').toUpperCase().split('+').filter(Boolean);
-            if (!actions.length || !actions.every(x => ACTIONS.includes(x))) return fail('Unknown control');
+            if (!actions.length || !actions.every(x => DOABLE.includes(x))) return fail('Unknown control');
             const d = ms(b, 50);
             if (Number.isNaN(d)) return fail('Time must be 0 to 60000 ms');
             steps.push({ t: 'press', actions, ms: d }); total += d;
@@ -7170,12 +7445,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       // ---- looks
       const THEMES = ['dark', 'light', 'auto'];
+      const IDLE_STEPS = [0, 15, 30, 60, 120, 300]; // seconds without input before the screen dims; 0 is never
       const WP_TYPES = ['default', 'color', 'gradient', 'url', 'image', 'video'];
       const LED_MODES = ['follow', 'solid', 'rainbow', 'breathe', 'fade', 'react'];
       const LOOK_DEFAULTS = {
         theme: 'dark',
         wp: { type: 'default', color: '#0b1b3a', g1: '#0b3f9c', g2: '#04194a', angle: 165, url: '', dim: 0.25, blur: 0, fit: 'cover', pad: true, media: null },
         css: '',
+        opacity: 1, idle: 0, readable: true,
         led: { mode: 'follow', c1: '#3a8cff', c2: '#ff3d7f', speed: 4, bright: 1, thick: 1, edge: 0, strip: true, hid: false },
       };
       function sanitizeLook(look) {
@@ -7192,6 +7469,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             url, dim: num(w.dim, 0, 0.85, d.wp.dim), blur: Math.round(num(w.blur, 0, 24, d.wp.blur)), fit: pick(w.fit, ['cover', 'contain', 'fill'], d.wp.fit),
             pad: flag(w.pad, d.wp.pad), media },
           css: text(o.css, 20000),
+          opacity: num(o.opacity, 0.25, 1, d.opacity), idle: IDLE_STEPS.includes(o.idle) ? o.idle : d.idle, readable: flag(o.readable, d.readable),
           led: { mode: pick(l.mode, LED_MODES, d.led.mode), c1: hex(l.c1, d.led.c1), c2: hex(l.c2, d.led.c2), speed: num(l.speed, 1, 10, d.led.speed),
             bright: num(l.bright, 0.15, 1, d.led.bright), thick: num(l.thick, 0.5, 3, d.led.thick), edge: num(l.edge, 0, 1, d.led.edge),
             strip: flag(l.strip, d.led.strip), hid: flag(l.hid, d.led.hid) },
@@ -7204,6 +7482,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return l;
       }
       const toRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+      // How bright a colour looks, 0 (black) to 1 (white).
+      const luma = h => { const [r, g, b] = toRgb(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      // The brightness behind the page, if it can be known from the settings alone (a colour or gradient).
+      function wallpaperLuma(wp) {
+        if (wp.type === 'color') return luma(wp.color);
+        if (wp.type === 'gradient') return (luma(wp.g1) + luma(wp.g2)) / 2;
+        return null;
+      }
+      // Light text on a dark wallpaper, dark text on a light one, whatever mode was chosen. `measured` is a brightness
+      // read from a picture or video, when there is one. In between, the chosen mode stays.
+      function readableTheme(theme, wp, measured) {
+        const L = measured !== null && measured !== undefined ? measured : wallpaperLuma(wp);
+        if (L === null || wp.type === 'default') return theme;
+        // The dim layer lies over the wallpaper: white in the light page, black in the dark one.
+        const seen = theme === 'light' ? L * (1 - wp.dim) + wp.dim : L * (1 - wp.dim);
+        return seen < 0.3 ? 'dark' : seen > 0.45 ? 'light' : theme;
+      }
       const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
       function hsv(h, s, v) {
         const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
@@ -7233,6 +7528,40 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
         return out;
       }
+      // What was pressed while recording -> macro text. `events` are {t, actions}: the buttons held from t (ms) until the next event.
+      function recordToMacro(events, endT) {
+        const steps = [];
+        const list = (Array.isArray(events) ? events : []).filter(e => isObj(e) && Number.isFinite(e.t)).sort((a, b) => a.t - b.t);
+        for (let i = 0; i < list.length; i++) {
+          const actions = [...new Set((list[i].actions || []).filter(a => DOABLE.includes(a)))].sort();
+          const until = i + 1 < list.length ? list[i + 1].t : endT;
+          const ms = Math.min(60000, Math.round((until - list[i].t) / 10) * 10);
+          if (!(ms >= 10)) continue;
+          const key = actions.join('+');
+          const last = steps[steps.length - 1];
+          if (last && last.key === key) last.ms = Math.min(60000, last.ms + ms); else steps.push({ key, ms });
+        }
+        while (steps.length && !steps[0].key) steps.shift();      // the wait before the first press is not part of it
+        while (steps.length && !steps[steps.length - 1].key) steps.pop();
+        const lines = [];
+        let size = 0, total = 0;
+        for (const st of steps) { // the limits the macro player has
+          const line = st.key ? 'press ' + st.key + ' ' + st.ms : 'wait ' + st.ms;
+          if (lines.length >= 200 || size + line.length + 1 > 3900 || total + st.ms > 300000) break;
+          lines.push(line); size += line.length + 1; total += st.ms;
+        }
+        return lines.join('\n');
+      }
+      // Everything this device keeps, in one file. Scripts always arrive switched off.
+      function sanitizeBackup(b) {
+        const o = isObj(b) ? b : {};
+        if (!isObj(b) || b.kind !== 'control4free-backup') return null;
+        return { kind: 'control4free-backup', v: 1,
+          keymap: sanitizeKeymap(o.keymap), mouse: sanitizeMouse(o.mouse), rules: sanitizeRules(o.rules), scripts: sanitizeScripts(o.scripts, true),
+          look: portableLook(o.look), hot: isObj(o.hot) ? o.hot : {}, motion: sanitizeMotion(o.motion),
+          presets: (Array.isArray(o.presets) ? o.presets : []).slice(0, 60).map(p => sanitizePreset(p, true)).filter(Boolean),
+          active: typeof o.active === 'string' && ID.test(o.active) ? o.active : '' };
+      }
       function sanitizePreset(p, importing) {
         if (!isObj(p)) return null;
         const name = text(p.name, 60).trim();
@@ -7254,6 +7583,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const none = Object.fromEntries(ACTIONS.map(a => [a, '']));
         const key = map => Object.assign({}, none, map);
         const wasd = { LS_UP: 'KeyW', LS_LEFT: 'KeyA', LS_DOWN: 'KeyS', LS_RIGHT: 'KeyD', UP: 'ArrowUp', DOWN: 'ArrowDown', LEFT: 'ArrowLeft', RIGHT: 'ArrowRight', OPTIONS: 'KeyO', PS: 'KeyP' };
+        const ls = { LS_UP: 'KeyW', LS_LEFT: 'KeyA', LS_DOWN: 'KeyS', LS_RIGHT: 'KeyD' };
+        const rsArrows = { RS_UP: 'ArrowUp', RS_DOWN: 'ArrowDown', RS_LEFT: 'ArrowLeft', RS_RIGHT: 'ArrowRight' };
+        const dpadArrows = { UP: 'ArrowUp', DOWN: 'ArrowDown', LEFT: 'ArrowLeft', RIGHT: 'ArrowRight' };
+        const rule = (id, name, trigger, outputs, extra) => Object.assign({ id, name, enabled: true, trigger, mode: 'hold', outputs, rate: 12 }, extra);
+        // The mouse only presses things (clicks, wheel) and does not move anything; capture it with F2.
+        const clicksOnly = { enabled: true, target: 'none', autoCapture: false };
+        const look = (sens, extra) => Object.assign({ enabled: true, target: 'rs', sensX: sens, sensY: sens, curve: 1.3, smooth: 0.35, anti: 0.1, autoCapture: true }, extra);
         const list = [
           { id: 'starter-standard', name: 'Standard keyboard', notes: 'The default keys. Mouse control off.',
             keymap: defaultKeys(), mouse: { enabled: false }, rules: [], scripts: [] },
@@ -7263,24 +7599,90 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             mouse: { enabled: true, target: 'rs', sensX: 9, sensY: 7, curve: 1.4, smooth: 0.35, anti: 0.12, autoCapture: true },
             rules: [{ id: 'gta-sprint', name: 'Sprint (tap Cross quickly)', enabled: true, trigger: 'ShiftLeft', mode: 'turbo', outputs: ['CROSS'], rate: 9 }], scripts: [] },
           { id: 'starter-detroit', name: 'Detroit: Become Human (mouse + keyboard)',
-            notes: 'WASD to move, mouse to look and flick through gestures, left click Cross, right click Circle. A starting point: adjust to taste.',
+            notes: 'WASD to move, mouse to look and flick through gestures, left click Cross, right click Circle. Z and X shake the controller left and right, the wheel shakes it up and down (the game asks for these). A starting point: adjust to taste.',
             keymap: key({ ...wasd, CROSS: 'Mouse0', CIRCLE: 'Mouse2', SQUARE: 'KeyQ', TRIANGLE: 'KeyE', L1: 'KeyF', R1: 'KeyR', L2: 'ShiftLeft', R2: 'Space', L3: 'KeyC', R3: 'KeyV',
               T_TL: 'KeyT', T_TR: 'KeyY', T_BL: 'KeyG', T_BR: 'KeyH', TOUCH: 'KeyU' }),
-            mouse: { enabled: true, target: 'rs', sensX: 12, sensY: 12, curve: 1, smooth: 0.5, anti: 0.18, autoCapture: true }, rules: [], scripts: [] },
+            mouse: { enabled: true, target: 'rs', sensX: 12, sensY: 12, curve: 1, smooth: 0.5, anti: 0.18, autoCapture: true },
+            rules: [rule('det-shake-l', 'Shake left', 'KeyZ', ['SHAKE_LEFT']), rule('det-shake-r', 'Shake right', 'KeyX', ['SHAKE_RIGHT']),
+              rule('det-shake-u', 'Shake up', 'WheelUp', ['SHAKE_UP']), rule('det-shake-d', 'Shake down', 'WheelDown', ['SHAKE_DOWN'])], scripts: [] },
+          { id: 'starter-fc25', name: 'EA SPORTS FC 25 (keyboard)',
+            notes: 'WASD moves, the arrow keys are the right stick (skill moves). J pass / pressure, K shoot / tackle, I through ball, U lob or cross / slide tackle, Shift sprint, C pace control, Q change player, E teammate contain or finesse (hold with K). From EA\'s Classic layout: check the game\'s controls screen.',
+            keymap: key({ ...ls, ...rsArrows, CROSS: 'KeyJ', CIRCLE: 'KeyK', SQUARE: 'KeyU', TRIANGLE: 'KeyI', L1: 'KeyQ', R1: 'KeyE', L2: 'KeyC', R2: 'ShiftLeft', L3: 'KeyZ', R3: 'KeyX',
+              UP: 'KeyT', DOWN: 'KeyG', LEFT: 'KeyF', RIGHT: 'KeyH', OPTIONS: 'Escape', PS: 'KeyP', SHARE: 'KeyV', TOUCH: 'KeyB' }),
+            mouse: { enabled: false }, rules: [], scripts: [] },
+          { id: 'starter-jsab', name: 'Just Shapes & Beats',
+            notes: 'WASD or the arrow keys move, Space dashes (Cross), Backspace backs out (Circle), Esc pauses. A click also dashes while the mouse is captured (F2). A starting point: check the game\'s own controller settings.',
+            keymap: key({ ...ls, ...dpadArrows, CROSS: 'Space', CIRCLE: 'Backspace', SQUARE: 'KeyJ', TRIANGLE: 'KeyK', L1: 'KeyQ', R1: 'KeyE', OPTIONS: 'Escape', PS: 'KeyP' }),
+            mouse: clicksOnly, rules: [rule('jsab-click', 'Dash with a click', 'Mouse0', ['CROSS'])], scripts: [] },
+          { id: 'starter-mcdungeons', name: 'Minecraft Dungeons (keyboard + mouse)',
+            notes: 'From the game\'s PS4 layout: click melee and interact (Cross), right click ranged (R2), Space roll (R1), Q / E / R the three artifacts, F potion, Tab inventory, M map, G teleport. WASD moves, the arrow keys aim. Clicks need the mouse captured (F2); Enter also confirms.',
+            keymap: key({ ...ls, ...rsArrows, CROSS: 'Mouse0', R2: 'Mouse2', R1: 'Space', SQUARE: 'KeyQ', TRIANGLE: 'KeyE', CIRCLE: 'KeyR', L1: 'KeyF', L2: 'KeyT', R3: 'KeyG',
+              UP: 'Tab', DOWN: 'KeyM', LEFT: 'KeyN', RIGHT: 'KeyB', OPTIONS: 'Escape', TOUCH: 'KeyU', PS: 'KeyP' }),
+            mouse: clicksOnly, rules: [rule('mcd-enter', 'Confirm with Enter', 'Enter', ['CROSS'])], scripts: [] },
+          { id: 'starter-hitman3', name: 'Hitman 3 (mouse + keyboard)',
+            notes: 'Mouse looks, WASD moves. Left click shoots (R2), right click aims (L2), Shift runs (L1), E interact (Triangle), Q cover (Circle), F melee (Square), R reload / instinct (R1), C crouch (R3), Tab inventory, G drop item. From the game\'s PS4 layout; check it in the game.',
+            keymap: key({ ...ls, R2: 'Mouse0', L2: 'Mouse2', L1: 'ShiftLeft', TRIANGLE: 'KeyE', CIRCLE: 'KeyQ', SQUARE: 'KeyF', R1: 'KeyR', R3: 'KeyC', CROSS: 'Space', L3: 'KeyX',
+              DOWN: 'Tab', LEFT: 'KeyG', UP: 'KeyT', RIGHT: 'KeyH', OPTIONS: 'Escape', TOUCH: 'KeyN', PS: 'KeyP' }),
+            mouse: look(8, { curve: 1.3 }), rules: [], scripts: [] },
+          { id: 'starter-mcbedrock', name: 'Minecraft Bedrock (mouse + keyboard)',
+            notes: 'Bedrock\'s controller layout: Space jump (Cross), Shift sneak (Circle), left click break / attack (R2), right click place / use (L2), wheel changes hotbar slot (L1 / R1), E inventory, C crafting, V perspective, Q drop, T chat, B emote, R sprint (L3).',
+            keymap: key({ ...ls, CROSS: 'Space', CIRCLE: 'ShiftLeft', R2: 'Mouse0', L2: 'Mouse2', L1: 'WheelUp', R1: 'WheelDown', TRIANGLE: 'KeyE', SQUARE: 'KeyC',
+              UP: 'KeyV', DOWN: 'KeyQ', RIGHT: 'KeyT', LEFT: 'KeyB', L3: 'KeyR', R3: 'KeyX', OPTIONS: 'Escape', PS: 'KeyP' }),
+            mouse: look(9), rules: [], scripts: [] },
+          { id: 'starter-mcjava-controllable', name: 'Minecraft Java + Controllable (MrCrayfish)',
+            notes: 'For the Controllable mod, whose layout is Bedrock-like, so it uses the Bedrock keys. Share (N) and Touchpad (M) are left free for Controllable\'s radial menu or other bindings: set them in the mod\'s Controls screen. Check the mod\'s own defaults, they change between versions.',
+            keymap: key({ ...ls, CROSS: 'Space', CIRCLE: 'ShiftLeft', R2: 'Mouse0', L2: 'Mouse2', L1: 'WheelUp', R1: 'WheelDown', TRIANGLE: 'KeyE', SQUARE: 'KeyC',
+              UP: 'KeyV', DOWN: 'KeyQ', RIGHT: 'KeyT', LEFT: 'KeyB', L3: 'KeyR', R3: 'KeyX', SHARE: 'KeyN', TOUCH: 'KeyM', OPTIONS: 'Escape', PS: 'KeyP' }),
+            mouse: look(9), rules: [], scripts: [] },
+          { id: 'starter-cyrene', name: 'Minecraft Java launcher (Cyrene Launcher)',
+            notes: 'Cyrene Launcher\'s own keyboard controls on the pad: arrows move, Enter is Cross (select), Esc is Circle (back), Backspace is Triangle (remove or sign out), Q / E are L1 / R1 (the launcher uses Page Up / Down, which switch presets here). Captured mouse (F2): click selects, right click goes back, wheel scrolls.',
+            keymap: key({ ...dpadArrows, ...ls, CROSS: 'Enter', CIRCLE: 'Escape', TRIANGLE: 'Backspace', L1: 'KeyQ', R1: 'KeyE', PS: 'KeyP' }),
+            mouse: clicksOnly, rules: [rule('cy-click', 'Select with a click', 'Mouse0', ['CROSS']), rule('cy-back', 'Back with a right click', 'Mouse2', ['CIRCLE']),
+              rule('cy-up', 'Scroll up', 'WheelUp', ['UP']), rule('cy-down', 'Scroll down', 'WheelDown', ['DOWN'])], scripts: [] },
+          { id: 'starter-subnautica', name: 'Subnautica (mouse + keyboard)',
+            notes: 'Mouse looks, WASD swims. Space jumps, E swims up (R1), C swims down (L1), Shift sprints, left click uses the right hand (R2), right click the left hand (L2), R reload, T alt use, G deconstruct, wheel cycles the item bar, Tab the PDA. Sources disagree on a few buttons; check Options > Controller.',
+            keymap: key({ ...ls, TRIANGLE: 'Space', R1: 'KeyE', L1: 'KeyC', CROSS: 'ShiftLeft', R2: 'Mouse0', L2: 'Mouse2', CIRCLE: 'KeyF', SQUARE: 'KeyR',
+              UP: 'KeyT', DOWN: 'KeyG', LEFT: 'WheelUp', RIGHT: 'WheelDown', R3: 'KeyV', TOUCH: 'Tab', OPTIONS: 'Escape', PS: 'KeyP', L3: 'KeyZ' }),
+            mouse: look(8), rules: [], scripts: [] },
+          { id: 'starter-subnautica-bz', name: 'Subnautica: Below Zero (mouse + keyboard)',
+            notes: 'Mouse looks, WASD swims. Space jumps, E swims up (L1), C swims down (R1), Shift sprints (L3), F uses or picks up (Circle), X exits (Cross), left click the right hand (R2), right click the left hand (L2), R reload, T alt use, G deconstruct, wheel the item bar, Tab the PDA. Check Options > Controller.',
+            keymap: key({ ...ls, TRIANGLE: 'Space', L1: 'KeyE', R1: 'KeyC', L3: 'ShiftLeft', CIRCLE: 'KeyF', CROSS: 'KeyX', R2: 'Mouse0', L2: 'Mouse2', SQUARE: 'KeyR',
+              UP: 'KeyT', DOWN: 'KeyG', LEFT: 'WheelUp', RIGHT: 'WheelDown', R3: 'KeyV', TOUCH: 'Tab', OPTIONS: 'Escape', PS: 'KeyP' }),
+            mouse: look(8), rules: [], scripts: [] },
+          { id: 'starter-cemu', name: 'Cemu (Wii U)',
+            notes: 'Nintendo positions: L is A (the right button, Circle), K is B (bottom, Cross), I is X (top, Triangle), J is Y (left, Square). Q / E are L / R, U / O are ZL / ZR, Enter is +, Backspace is \u2212, arrows are the D-pad, WASD the left stick, the mouse the right stick (F2).',
+            keymap: key({ ...ls, ...dpadArrows, CIRCLE: 'KeyL', CROSS: 'KeyK', TRIANGLE: 'KeyI', SQUARE: 'KeyJ', L1: 'KeyQ', R1: 'KeyE', L2: 'KeyU', R2: 'KeyO', L3: 'KeyF', R3: 'KeyV',
+              OPTIONS: 'Enter', SHARE: 'Backspace', PS: 'KeyP', TOUCH: 'KeyT' }),
+            mouse: look(10, { autoCapture: false }), rules: [], scripts: [] },
+          { id: 'starter-dolphin', name: 'Dolphin (GameCube / Wii)',
+            notes: 'GameCube positions: K is A (Cross), J is B (Square), L is X (Circle), I is Y (Triangle), E is Z (R1), U / O are the L / R triggers, Enter is Start. WASD is the stick, the mouse the C-stick (F2), arrows the D-pad. For a Wii Remote shake, Z shakes the controller forward and back, X side to side.',
+            keymap: key({ ...ls, ...dpadArrows, CROSS: 'KeyK', SQUARE: 'KeyJ', CIRCLE: 'KeyL', TRIANGLE: 'KeyI', R1: 'KeyE', L1: 'KeyQ', L2: 'KeyU', R2: 'KeyO', OPTIONS: 'Enter', PS: 'KeyP', SHARE: 'Backspace' }),
+            mouse: look(10, { autoCapture: false }),
+            rules: [rule('dol-shake-fb', 'Shake forward', 'KeyZ', ['SHAKE_FORWARD']), rule('dol-shake-lr', 'Shake sideways', 'KeyX', ['SHAKE_LEFT'])], scripts: [] },
+          { id: 'starter-retroarch', name: 'RetroArch (RetroPad)',
+            notes: 'RetroArch\'s layout puts the buttons where a SNES pad has them: K is B (Cross), L is A (Circle), J is Y (Square), I is X (Triangle), Q / E are L / R, U / O are L2 / R2, Enter is Start, Backspace is Select, WASD the D-pad. Mouse off.',
+            keymap: key({ UP: 'KeyW', LEFT: 'KeyA', DOWN: 'KeyS', RIGHT: 'KeyD', CROSS: 'KeyK', CIRCLE: 'KeyL', SQUARE: 'KeyJ', TRIANGLE: 'KeyI', L1: 'KeyQ', R1: 'KeyE', L2: 'KeyU', R2: 'KeyO',
+              OPTIONS: 'Enter', SHARE: 'Backspace', PS: 'KeyP', L3: 'KeyF', R3: 'KeyV' }),
+            mouse: { enabled: false }, rules: [], scripts: [] },
+          { id: 'starter-menus', name: 'PS4 menus and browser (mouse as touchpad)',
+            notes: 'For the PS4 home screen and apps: arrows or WASD move, Enter is Cross, Esc is Circle, Backspace is Square, Tab is Triangle. The captured mouse (F2) is a finger on the touchpad and a left click presses it; right click is Circle.',
+            keymap: key({ ...dpadArrows, ...ls, CROSS: 'Enter', CIRCLE: 'Escape', SQUARE: 'Backspace', TRIANGLE: 'Tab', L1: 'KeyQ', R1: 'KeyE', L2: 'KeyZ', R2: 'KeyC', OPTIONS: 'KeyO', SHARE: 'KeyV', PS: 'KeyP' }),
+            mouse: { enabled: true, target: 'touch', sensX: 12, sensY: 12, autoCapture: false },
+            rules: [rule('menu-press', 'Click presses the touchpad', 'Mouse0', ['TOUCH']), rule('menu-back', 'Right click goes back', 'Mouse2', ['CIRCLE'])], scripts: [] },
         ];
         return list.map(p => Object.assign(sanitizePreset(p, false), { builtin: true }));
       }
 
       return { MOUSE_DEFAULTS, LOOK_DEFAULTS, MOUSE_TARGETS, LED_MODES, WP_TYPES, THEMES, sanitizeMouse, mouseAxis, smoothStep, stickByte,
         sanitizeRule, sanitizeRules, parseMacro, sanitizeScripts, sanitizeLook, portableLook, ledColor, ledAnimated, sanitizeKeymap,
-        sanitizePreset, fingerprint, starterPresets, toRgb };
-    })(validKey, KEY_ACTIONS.map(a => a[0]), defaultKeys);
+        sanitizePreset, fingerprint, starterPresets, toRgb, recordToMacro, sanitizeBackup, IDLE_STEPS, luma, wallpaperLuma, readableTheme, MOTION_DEFAULTS, sanitizeMotion, shakeSample };
+    })(validKey, KEY_ACTIONS.map(a => a[0]), defaultKeys, Object.keys(SHAKE_ACTIONS));
     // studio:pure end
 
     // ---------------------------------------------------------------- studio: saved state
 
     const safeMode = new URLSearchParams(location.search).has('safe'); // ?safe: no custom CSS or wallpaper, in case a look made the page unusable
-    const HOT_DEFAULTS = { capture: 'F2', prev: 'PageUp', next: 'PageDown' };
+    const HOT_DEFAULTS = { capture: 'F2', prev: 'PageUp', next: 'PageDown', sensUp: '', sensDown: '' };
     function sanitizeHot(h) {
       const o = h && typeof h === 'object' ? h : {}, out = {};
       for (const k of Object.keys(HOT_DEFAULTS)) {
@@ -7297,11 +7699,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       presets: (() => { const list = store.get('presets', []); return (Array.isArray(list) ? list : []).slice(0, 60).map(p => Studio.sanitizePreset(p, false)).filter(Boolean); })(),
       active: store.get('activePreset', ''),
       hot: sanitizeHot(store.get('hotkeys', {})),
+      motion: Studio.sanitizeMotion(store.get('motion', {})),
     };
     // A saved script that was left enabled keeps its state; presets saved here are the user's own.
     const allPresets = () => [...Studio.starterPresets(), ...studio.presets];
     const saveLook = () => store.set('look', studio.look);
     const saveMouse = () => store.set('mouse', studio.mouse);
+    const saveMotion = () => store.set('motion', studio.motion);
     const saveRules = () => store.set('rules', studio.rules);
     const saveScripts = () => store.set('scripts', studio.scripts);
     const savePresets = () => { store.set('presets', studio.presets); store.set('activePreset', studio.active); };
@@ -7475,19 +7879,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const lightQuery = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : { matches: false };
     function applyTheme() {
       const t = studio.look.theme;
-      const eff = t === 'auto' ? (lightQuery.matches ? 'light' : 'dark') : t;
+      let eff = t === 'auto' ? (lightQuery.matches ? 'light' : 'dark') : t;
+      // Keep the text readable: the palette follows the wallpaper behind it when the two would clash.
+      const follows = studio.look.readable && !safeMode;
+      if (follows) eff = Studio.readableTheme(eff, studio.look.wp, wpMeasured);
       document.documentElement.dataset.theme = eff;
       const meta = $('meta[name="theme-color"]');
       if (meta) meta.content = eff === 'light' ? '#dde6f4' : '#04143a';
     }
     if (lightQuery.addEventListener) lightQuery.addEventListener('change', applyTheme);
 
-    let wallpaperUrl = '', wallpaperRun = 0;
+    let wallpaperUrl = '', wallpaperRun = 0, wpMeasured = null; // wpMeasured: brightness of a picture or video wallpaper, once it has loaded
     async function applyWallpaper() {
       const run = ++wallpaperRun, wp = studio.look.wp, root = $('#wallpaper'), html = document.documentElement;
       root.textContent = '';
       if (wallpaperUrl) { URL.revokeObjectURL(wallpaperUrl); wallpaperUrl = ''; }
       delete html.dataset.wp; delete html.dataset.wpPad;
+      wpMeasured = null; applyTheme();
       if (safeMode || wp.type === 'default' || (wp.type === 'url' && !wp.url)) return;
       root.style.setProperty('--wp-bg', 'transparent');
       root.style.setProperty('--wp-dim', String(wp.dim));
@@ -7510,6 +7918,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         else media.alt = '';
         media.referrerPolicy = 'no-referrer';
         media.addEventListener('error', () => toast(tr("The wallpaper could not be loaded.")), { once: true });
+        // Measure it, so text can stay readable on it. A picture from another site cannot be read this way: then the mode stays as chosen.
+        const measure = () => {
+          if (run !== wallpaperRun) return;
+          try {
+            const c = el('canvas'); c.width = c.height = 12;
+            const g = c.getContext('2d'); g.drawImage(media, 0, 0, 12, 12);
+            const px = g.getImageData(0, 0, 12, 12).data; let sum = 0;
+            for (let i = 0; i < px.length; i += 4) sum += Studio.luma('#' + [px[i], px[i + 1], px[i + 2]].map(v => v.toString(16).padStart(2, '0')).join(''));
+            wpMeasured = sum / (px.length / 4); applyTheme();
+          } catch (e) { /* tainted or not ready */ }
+        };
+        media.addEventListener(kind === 'video' ? 'loadeddata' : 'load', measure, { once: true });
         media.src = src;
         root.appendChild(media);
         if (kind === 'video') media.play().catch(() => {});
@@ -7517,6 +7937,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       root.appendChild(el('div', 'wp-dim'));
       html.dataset.wp = wp.type;
       if (wp.pad) html.dataset.wpPad = '1';
+      applyTheme();
     }
     document.addEventListener('visibilitychange', () => {
       const v = $('#wallpaper video');
@@ -7547,7 +7968,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     function applyLook() {
-      applyTheme(); applyCustomCss(); applyWallpaper(); applyLed();
+      applyTheme(); applyCustomCss(); applyWallpaper(); applyLed(); applyPadOpacity(); idleWake();
+    }
+    function applyPadOpacity() {
+      document.documentElement.style.setProperty('--pad-opacity', String(safeMode ? 1 : studio.look.opacity));
+    }
+
+    // Dim the page after a while without input. Any touch, key, mouse movement or controller input wakes it.
+    const idle = { last: 0, dim: false, sig: '' };
+    function idleWake() {
+      idle.last = now();
+      if (idle.dim) { idle.dim = false; $('#idleVeil').classList.remove('on'); }
+    }
+    for (const type of ['pointerdown', 'pointermove', 'keydown', 'mousedown', 'wheel', 'touchstart'])
+      window.addEventListener(type, idleWake, { capture: true, passive: true });
+    function idleTick() {
+      const secs = safeMode ? 0 : studio.look.idle;
+      if (primaryPad >= 0) { // a controller used without touching the screen (a gamepad, say) counts as input
+        const m = mergedState(primaryPad), sig = [m.buttons, m.lx, m.ly, m.rx, m.ry, m.l2, m.r2, m.touches.length].join();
+        if (sig !== idle.sig) { idle.sig = sig; idleWake(); }
+      }
+      if (!secs) { if (idle.dim) idleWake(); return; }
+      if (!idle.dim && !document.hidden && now() - idle.last > secs * 1000) { idle.dim = true; $('#idleVeil').classList.add('on'); }
     }
 
     // Colour schemes: the theme and a wallpaper, in one tap.
@@ -7599,6 +8041,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       // Wallpaper
       const g2 = UI.group(tr("Wallpaper"), tr("Behind every screen. A picture, a GIF, a video, an address on the web, a colour or a gradient."));
+      g2.rows.appendChild(UI.check(tr("Keep text readable on the wallpaper"), tr("If the wallpaper is dark and the mode is light (or the other way round), the page switches to the palette that can be read."), look.readable, v => { look.readable = v; saveLook(); applyTheme(); }));
       g2.rows.appendChild(UI.select(tr("Wallpaper"), '',
         [['default', tr("Default")], ['color', tr("Solid colour")], ['gradient', tr("Gradient")], ['image', tr("Picture or GIF from this device")], ['video', tr("Video from this device")], ['url', tr("Picture or video from a web address")]],
         lookUi.pending || wp.type, v => {
@@ -7668,6 +8111,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       g3.rows.appendChild(UI.check(tr("Also light a linked controller"), tr("Send this colour to a DualShock 4 or DualSense linked under Experimental."), led.hid, v => { led.hid = v; commit(); }));
       root.appendChild(g3.wrap);
 
+      const g5 = UI.group(tr("Controller screen"));
+      g5.rows.appendChild(UI.range(tr("Control opacity"), tr("Makes the on-screen buttons see-through so a wallpaper shows."), look.opacity, 0.25, 1, 0.05, v => Math.round(v * 100) + '%', v => { look.opacity = v; saveLook(); applyPadOpacity(); }));
+      g5.rows.appendChild(UI.select(tr("Dim when idle"), tr("Darkens the screen after a while without input, to save battery. Any touch, key or controller input wakes it."),
+        Studio.IDLE_STEPS.map(sec => [String(sec), !sec ? tr("Never") : sec < 60 ? tr("{n} seconds", { n: sec }) : tr("{n} minutes", { n: sec / 60 })]), String(look.idle), v => { look.idle = Number(v); saveLook(); idleWake(); }));
+      root.appendChild(g5.wrap);
+
       // Anything else
       const g4 = UI.group(tr("Custom CSS"), tr("Style anything on the page with your own CSS. It runs only on this device. If a style makes the page hard to use, open the page with ?safe added to its address."));
       const area = el('textarea', 'code'); area.value = look.css; area.spellcheck = false; area.placeholder = '.tile { border-radius: 24px; }';
@@ -7688,7 +8137,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     // ---------------------------------------------------------------- studio: mouse
 
-    const mouseState = { captured: false, dx: 0, dy: 0, sx: 0, sy: 0, last: 0, touch: null, moveAt: 0 };
+    const mouseState = { captured: false, dx: 0, dy: 0, sx: 0, sy: 0, last: 0, touch: null, moveAt: 0, precise: false };
     const mouseSupported = 'onpointerlockchange' in document && typeof padView.requestPointerLock === 'function';
     const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -7773,22 +8222,34 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     function mouseTick(t) {
       const m = studio.mouse, ms = mouseState;
       const dt = clampN(ms.last ? t - ms.last : 16.7, 1, 100); ms.last = t;
-      const dx = ms.dx, dy = m.invertY ? -ms.dy : ms.dy;
+      const rawX = ms.dx, rawY = ms.dy, dx = ms.dx, dy = m.invertY ? -ms.dy : ms.dy;
       ms.dx = ms.dy = 0;
       if (!m.enabled || !ms.captured || primaryPad < 0) {
         if (mouseSource.lx !== 128 || mouseSource.ly !== 128 || mouseSource.rx !== 128 || mouseSource.ry !== 128 || mouseSource.touches.length) mouseReset();
         return { dx: 0, dy: 0 };
       }
-      if (m.target === 'touch') {
+      // A quick flick of the mouse is a shake, for games that ask for one.
+      if (m.flick && (rawX || rawY) && !shake.on && now() - (ms.flickAt || 0) > 450) {
+        const vx = rawX / dt, vy = rawY / dt, limit = 5 / m.flickPower;
+        if (Math.max(Math.abs(vx), Math.abs(vy)) > limit) {
+          ms.flickAt = now();
+          shakeStart(Math.abs(vx) >= Math.abs(vy) ? (vx < 0 ? 'SHAKE_LEFT' : 'SHAKE_RIGHT') : (vy < 0 ? 'SHAKE_UP' : 'SHAKE_DOWN'));
+        }
+      }
+      if (m.target === 'none') {
+        mouseSource.lx = mouseSource.ly = mouseSource.rx = mouseSource.ry = 128; mouseSource.touches = [];
+      } else if (m.target === 'touch') {
         if (dx || dy) {
           if (!ms.touch) ms.touch = { id: touchIdCounter = (touchIdCounter + 1) % 128, x: Math.round(TOUCH_W / 2), y: Math.round(TOUCH_H / 2) };
-          ms.touch.x = clampN(Math.round(ms.touch.x + dx * m.sensX * 0.5), 0, TOUCH_W);
-          ms.touch.y = clampN(Math.round(ms.touch.y + dy * m.sensY * 0.5), 0, TOUCH_H);
+          const k = ms.precise && m.precisionKey ? m.precision : 1;
+          ms.touch.x = clampN(Math.round(ms.touch.x + dx * m.sensX * 0.5 * k), 0, TOUCH_W);
+          ms.touch.y = clampN(Math.round(ms.touch.y + dy * m.sensY * 0.5 * k), 0, TOUCH_H);
         } else if (ms.touch && now() - ms.moveAt > 140) ms.touch = null;
         mouseSource.touches = ms.touch ? [{ id: ms.touch.id, x: ms.touch.x, y: ms.touch.y }] : [];
       } else {
-        ms.sx = Studio.smoothStep(ms.sx, Studio.mouseAxis(dx, dt, m.sensX, m.curve, m.anti), m.smooth, dt);
-        ms.sy = Studio.smoothStep(ms.sy, Studio.mouseAxis(dy, dt, m.sensY, m.curve, m.anti), m.smooth, dt);
+        const k = ms.precise && m.precisionKey ? m.precision : 1;
+        ms.sx = Studio.smoothStep(ms.sx, Studio.mouseAxis(dx, dt, m.sensX * k, m.curve, m.anti), m.smooth, dt);
+        ms.sy = Studio.smoothStep(ms.sy, Studio.mouseAxis(dy, dt, m.sensY * k, m.curve, m.anti), m.smooth, dt);
         const [kx, ky] = m.target === 'ls' ? ['lx', 'ly'] : ['rx', 'ry'];
         mouseSource[kx] = Studio.stickByte(ms.sx); mouseSource[ky] = Studio.stickByte(ms.sy);
       }
@@ -7803,6 +8264,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       turbo: new Set(),           // rule ids whose trigger is held, rapid-firing
       macros: new Map(),          // rule id -> { timer, actions, stop }
       touchId: 0,
+      shakes: new Set(),          // shake controls down in the last frame
     };
 
     function ruleActions(rule, t) {
@@ -7843,6 +8305,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     function studioKey(code, down) {
       let used = false;
       if (down) studioRt.held.add(code); else studioRt.held.delete(code);
+      const mm = studio.mouse;
+      if (mm.precisionKey && code === mm.precisionKey) { mouseState.precise = down; used = true; }
+      if (mm.walkKey && code === mm.walkKey) { keyStick.walk = down; updateKeySticks(); used = true; }
+      if (studioRt.recording) return used;   // while recording, nothing reacts: what is pressed is only noted
       for (const rule of studio.rules) {
         if (!rule.enabled || rule.trigger !== code) continue;
         used = true;
@@ -7860,6 +8326,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     function studioReset() {
       studioRt.held.clear(); studioRt.toggled.clear(); studioRt.turbo.clear();
+      mouseState.precise = false;
+      if (keyStick.walk) { keyStick.walk = false; updateKeySticks(); }
       for (const id of [...studioRt.macros.keys()]) macroStop(id);
       for (const rt of scriptRt.values()) { rt.post({ t: 'reset' }); rt.out = emptyScriptOut(); }
       mouseReset();
@@ -7870,13 +8338,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     // Everything the rules and scripts want held right now, written into their input source.
     let studioTouchActive = false;
     function studioCompose(t) {
+      if (studioRt.recording) { Object.assign(studioSource, { lx: 128, ly: 128, rx: 128, ry: 128, l2: 0, r2: 0, buttons: 0, touches: [] }); studioTouchActive = false; return; }
       const acts = new Set();
       for (const rule of studio.rules) { const a = ruleActions(rule, t); if (a) for (const x of a) acts.add(x); }
       for (const rt of scriptRt.values()) for (const x of rt.out.held) acts.add(x);
       let buttons = 0, touch = null;
-      const axis = { lx: 0, ly: 0, rx: 0, ry: 0 };
+      const axis = { lx: 0, ly: 0, rx: 0, ry: 0 }, shakes = new Set();
       for (const a of acts) {
-        if (STICK_ACTIONS[a]) axis[STICK_ACTIONS[a][0]] += STICK_ACTIONS[a][1];
+        if (SHAKE_ACTIONS[a]) shakes.add(a);
+        else if (STICK_ACTIONS[a]) axis[STICK_ACTIONS[a][0]] += STICK_ACTIONS[a][1];
         else if (TOUCH_ACTIONS[a]) { touch = TOUCH_ACTIONS[a]; buttons |= B.TOUCH; }
         else if (B[a]) buttons |= B[a];
       }
@@ -7898,6 +8368,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (tp) buttons |= 0; // a scripted touch is a finger on the pad, not a click
       } else { studioTouchActive = false; studioSource.touches = []; }
       studioSource.buttons = buttons;
+      // A shake starts when its control goes down, once; holding it does not shake on and on (a rapid-fire rule does).
+      for (const a of shakes) if (!studioRt.shakes.has(a)) shakeStart(a);
+      studioRt.shakes = shakes;
     }
 
     // ---------------------------------------------------------------- studio: scripts (sandboxed)
@@ -7919,6 +8392,7 @@ const press = a => { held.add(String(a).toUpperCase()); mark(); };
 const release = a => { held.delete(String(a).toUpperCase()); mark(); };
 const wait = ms => new Promise(r => setTimeout(r, num(ms, 0, 60000)));
 const tap = async (a, ms = 60) => { press(a); await wait(ms); release(a); };
+const shake = dir => tap('SHAKE_' + String(dir).toUpperCase(), 40);
 const setStick = (side, x, y) => { const v = x === null || x === undefined ? null : [num(x, -1, 1), num(y, -1, 1)]; if (side === 'left') ls = v; else if (side === 'right') rs = v; mark(); };
 const setTrigger = (side, v) => { if (side === 'left') l2 = num(v, 0, 1); else if (side === 'right') r2 = num(v, 0, 1); mark(); };
 const touch = (x, y) => { tp = [num(x, 0, 1), num(y, 0, 1)]; mark(); };
@@ -8083,9 +8557,48 @@ post({ t: 'ready' });
 
     // ---------------------------------------------------------------- studio: the frame
 
+    // ---- recording: press things on the controller screen, get a macro
+    function bitsToActions(bits) { return Object.keys(B).filter(name => (bits & B[name]) && KEY_ACTIONS.some(a => a[0] === name)); }
+    function recordBegin(onDone) {
+      if (primaryPad < 0) { toast(tr("Open a controller first. Then use ☰ → All settings → Custom controls to record.")); return false; }
+      studioReset();
+      studioRt.recording = { t0: now(), events: [], bits: -1, onDone };
+      closeSettings(); recHudRefresh();
+      return true;
+    }
+    function recordSample() {
+      const r = studioRt.recording;
+      if (!r || primaryPad < 0) return;
+      const bits = mergedState(primaryPad).buttons;
+      if (bits !== r.bits) { r.bits = bits; r.events.push({ t: now() - r.t0, actions: bitsToActions(bits) }); }
+      if (now() - r.t0 > 300000) recordFinish(false);
+    }
+    function recordFinish(cancel) {
+      const r = studioRt.recording;
+      if (!r) return;
+      studioRt.recording = null;
+      const text = cancel ? '' : Studio.recordToMacro(r.events, now() - r.t0);
+      recHudRefresh();
+      openSettings('custom');
+      if (cancel) return;
+      if (!text) return toast(tr("Nothing was recorded. Press the controls you want, then stop."));
+      r.onDone(text);
+      toast(tr("Recorded."));
+    }
+    function recHudRefresh() {
+      const hud = $('#recHud'), on = !!studioRt.recording;
+      hud.hidden = !on || padView.hidden;
+      hud.textContent = tr("Recording. Press the controls you want, then tap here to stop.");
+    }
+    $('#recHud').addEventListener('click', () => recordFinish(false));
+
     function studioTick(t) {
+      recordSample();
+      idleTick();
       const mouse = mouseTick(t);
+      keyStickTick(t - (studioRt.lastKeyTick || t)); studioRt.lastKeyTick = t;
       studioCompose(t);
+      shakeTick();
       scriptsTick(t, mouse);
       ledTick(t);
     }
@@ -8138,11 +8651,53 @@ post({ t: 'ready' });
       if (h.capture && e.code === h.capture && mouseSupported && studio.mouse.enabled) { e.preventDefault(); if (!e.repeat) mouseToggle(); return true; }
       if (h.prev && e.code === h.prev) { e.preventDefault(); if (!e.repeat) cyclePreset(-1); return true; }
       if (h.next && e.code === h.next) { e.preventDefault(); if (!e.repeat) cyclePreset(1); return true; }
+      for (const [name, factor] of [['sensUp', 1.15], ['sensDown', 1 / 1.15]]) {
+        if (!h[name] || e.code !== h[name]) continue;
+        e.preventDefault();
+        const m = studio.mouse;
+        m.sensX = clampN(Math.round(m.sensX * factor * 10) / 10, 1, 40); m.sensY = clampN(Math.round(m.sensY * factor * 10) / 10, 1, 40);
+        saveMouse(); toast(tr("Mouse sensitivity: {value}", { value: m.sensX.toFixed(1) }));
+        return true;
+      }
       return false;
     }
 
     // ---------------------------------------------------------------- studio: Presets page
 
+    // A key button with a way to clear it again.
+    function optionalKey(get, set, opts) {
+      const box = el('div', 'key-optional');
+      const render = () => {
+        box.textContent = '';
+        box.appendChild(keyCaptureButton(get, v => { set(v); render(); }, opts || { mouse: true }));
+        if (get()) { const x = UI.button(tr("Clear"), '', () => { set(''); render(); }); box.appendChild(x); }
+      };
+      render();
+      return box;
+    }
+
+    // ---- backup: everything this device keeps, in one file
+    function backupData() {
+      return { app: 'control4free', kind: 'control4free-backup', v: 1, exported: new Date().toISOString(),
+        keymap: liveKeymap(), mouse: studio.mouse, rules: studio.rules, scripts: studio.scripts, look: Studio.portableLook(studio.look),
+        hot: studio.hot, motion: studio.motion, presets: studio.presets, active: studio.active };
+    }
+    function restoreBackup(raw) {
+      const b = Studio.sanitizeBackup(raw);
+      if (!b) throw new Error(tr("That is not a Control4Free backup."));
+      keymap = loadKeys(b.keymap); store.set('keymap', keymap); rebuildKeymap();
+      studio.mouse = b.mouse; saveMouse();
+      studio.rules = b.rules; saveRules();
+      studio.scripts = b.scripts; saveScripts();
+      studio.look = b.look; saveLook();
+      studio.hot = sanitizeHot(b.hot); store.set('hotkeys', studio.hot);
+      studio.motion = b.motion; saveMotion();
+      studio.presets = b.presets; studio.active = b.active; savePresets();
+      studioReset(); scriptsSync(); applyLook(); menuPresetRefresh(); mouseHudRefresh();
+      return b;
+    }
+
+    let presetFilter = '';
     function renderPresetsPage() {
       const root = $('#presetsRoot');
       root.textContent = '';
@@ -8174,6 +8729,7 @@ post({ t: 'ready' });
         const f = imp.files[0]; imp.value = '';
         try {
           const data = await UI.readJson(f);
+          if (data && data.kind === 'control4free-backup') throw new Error(tr("That is a whole backup. Use Restore a backup, further down this page."));
           const list = Array.isArray(data) ? data : data && Array.isArray(data.presets) ? data.presets : data && data.keymap ? [data] : [];
           let added = 0, scripts = 0;
           for (const raw of list.slice(0, 30)) {
@@ -8195,9 +8751,24 @@ post({ t: 'ready' });
       g2.wrap.appendChild(actions);
       root.appendChild(g2.wrap);
 
+      const search = el('input', 'field preset-search'); search.type = 'search'; search.maxLength = 60;
+      search.placeholder = tr("Search presets"); search.setAttribute('aria-label', tr("Search presets")); search.value = presetFilter;
+      const none = el('p', 'preset-none', tr("No preset matches that.")); none.hidden = true;
+      const applyFilter = () => {
+        presetFilter = search.value;
+        const words = presetFilter.toLowerCase().split(/\s+/).filter(Boolean);
+        let shown = 0;
+        for (const li of root.querySelectorAll('.preset-item')) {
+          const hit = words.every(w => li.dataset.find.includes(w));
+          li.hidden = !hit; if (hit) shown++;
+        }
+        none.hidden = shown > 0;
+      };
+      search.addEventListener('input', applyFilter);
       const list = el('ul', 'preset-list');
       for (const p of allPresets()) {
         const li = el('li', 'preset-item' + (p.id === studio.active ? ' active' : ''));
+        li.dataset.find = (p.name + ' ' + (p.notes || '')).toLowerCase();
         const title = el('span', 'preset-name', p.name);
         if (p.builtin) title.appendChild(el('span', 'badge', tr("Starter")));
         if (p.scripts.some(s => s.enabled)) title.appendChild(el('span', 'badge warn', tr("Runs scripts")));
@@ -8209,6 +8780,15 @@ post({ t: 'ready' });
         if (p.scripts.length) bits.push(p.scripts.length + ' ' + tr("scripts"));
         if (p.look) bits.push(tr("look"));
         li.appendChild(el('span', 'preset-meta', (p.notes ? p.notes + ' · ' : '') + bits.join(' · ')));
+        // The keys a preset sets, to read before pressing Use.
+        const det = el('details', 'preset-keys'); det.appendChild(el('summary', '', tr("Show the keys")));
+        const table = el('dl', 'preset-keylist');
+        for (const [action, code] of Object.entries(p.keymap)) {
+          if (!code) continue;
+          table.append(el('dt', '', KEY_ACTION_LABEL[action] || action), el('dd', '', keyLabel(code)));
+        }
+        for (const r of p.rules) table.append(el('dt', '', r.name || r.outputs.map(o => KEY_ACTION_LABEL[o] || o).join(' + ')), el('dd', '', keyLabel(r.trigger)));
+        det.appendChild(table); li.appendChild(det);
         const acts = el('span', 'preset-actions');
         acts.appendChild(UI.button(p.id === studio.active ? tr("Reload") : tr("Use"), 'primary', () => { applyPreset(p); renderPresetsPage(); }));
         if (!p.builtin) {
@@ -8239,12 +8819,29 @@ post({ t: 'ready' });
         list.appendChild(li);
       }
       root.appendChild(el('h3', 'studio-sub', tr("Your presets")));
-      root.appendChild(list);
+      root.appendChild(search); root.appendChild(list); root.appendChild(none); applyFilter();
 
       const g3 = UI.group(tr("Switch while playing"), tr("In the controller screen, these keys step through the presets above. The Options menu (☰) has a list too."));
       g3.rows.appendChild(UI.row(tr("Previous preset"), '', keyCaptureButton(() => studio.hot.prev, v => { studio.hot.prev = v; store.set('hotkeys', studio.hot); })));
       g3.rows.appendChild(UI.row(tr("Next preset"), '', keyCaptureButton(() => studio.hot.next, v => { studio.hot.next = v; store.set('hotkeys', studio.hot); })));
       root.appendChild(g3.wrap);
+
+      const g4 = UI.group(tr("Back up"), tr("One file with your keys, mouse, custom controls, scripts, presets and look. Restore it on another device or after clearing this browser. A wallpaper file from this device is not included, and scripts come back switched off."));
+      const back = UI.button(tr("Back up everything"), 'primary', () => { UI.download('control4free-backup.json', backupData()); toast(tr("Backup saved.")); });
+      const rest = el('input'); rest.type = 'file'; rest.accept = '.json,application/json'; rest.hidden = true;
+      rest.addEventListener('change', async () => {
+        const f = rest.files[0]; rest.value = '';
+        try {
+          const data = await UI.readJson(f, 6e6);
+          if (!Studio.sanitizeBackup(data)) throw new Error(tr("That is not a Control4Free backup."));
+          if (!confirm(tr("Replace the keys, mouse, custom controls, presets and look on this device with the ones in this backup?"))) return;
+          restoreBackup(data); renderPresetsPage();
+          toast(tr("Backup restored. Scripts are switched off until you turn them on."));
+        } catch (e) { toast(e.message || tr("That file could not be read.")); }
+      });
+      const bar = el('div', 'studio-actions'); bar.append(back, UI.button(tr("Restore a backup"), '', () => rest.click()), rest);
+      g4.wrap.appendChild(bar);
+      root.appendChild(g4.wrap);
     }
 
     // ---------------------------------------------------------------- studio: Mouse page
@@ -8257,7 +8854,7 @@ post({ t: 'ready' });
       const g1 = UI.group(tr("Mouse look"));
       g1.rows.appendChild(UI.check(tr("Use the mouse as a controller"), tr("In the controller screen, click the screen or press {key} to capture the mouse. Esc lets go.", { key: keyLabel(studio.hot.capture) }), m.enabled, v => { m.enabled = v; commit(); }));
       g1.rows.appendChild(UI.select(tr("Mouse movement drives"), tr("Games see a stick as speed: the further it is pushed, the faster the view turns. The touchpad option moves a finger across the pad."),
-        [['rs', tr("Right stick (look)")], ['ls', tr("Left stick (move)")], ['touch', tr("Touchpad")]], m.target, v => { m.target = v; commit(); }));
+        [['rs', tr("Right stick (look)")], ['ls', tr("Left stick (move)")], ['touch', tr("Touchpad")], ['none', tr("Nothing (only clicks, wheel and flicks)")]], m.target, v => { m.target = v; commit(); }));
       g1.rows.appendChild(UI.range(tr("Sensitivity, side to side"), '', m.sensX, 1, 40, 0.5, v => v.toFixed(1), v => { m.sensX = v; saveMouse(); }));
       g1.rows.appendChild(UI.range(tr("Sensitivity, up and down"), '', m.sensY, 1, 40, 0.5, v => v.toFixed(1), v => { m.sensY = v; saveMouse(); }));
       g1.rows.appendChild(UI.check(tr("Invert up and down"), '', m.invertY, v => { m.invertY = v; commit(); }));
@@ -8267,8 +8864,18 @@ post({ t: 'ready' });
       g1.rows.appendChild(UI.check(tr("Capture on click"), tr("Clicking the empty part of the controller screen captures the mouse."), m.autoCapture, v => { m.autoCapture = v; commit(); }));
       root.appendChild(g1.wrap);
 
+      const gk = UI.group(tr("Precision and keyboard movement"), tr("A key held for slower aiming, a key for walking, and keys that build up to full speed. Each key can be a mouse button too."));
+      gk.rows.appendChild(UI.row(tr("Precision key"), tr("While held, the mouse is slower, for aiming. It does nothing if no key is chosen."), optionalKey(() => m.precisionKey, v => { m.precisionKey = v; commit(); })));
+      gk.rows.appendChild(UI.range(tr("Precision speed"), '', m.precision, 0.1, 1, 0.05, v => Math.round(v * 100) + '%', v => { m.precision = v; saveMouse(); }));
+      gk.rows.appendChild(UI.row(tr("Walk key"), tr("While held, the keys move the left stick only part of the way, so the character walks."), optionalKey(() => m.walkKey, v => { m.walkKey = v; commit(); })));
+      gk.rows.appendChild(UI.range(tr("Walk speed"), '', m.walk, 0.2, 0.9, 0.05, v => Math.round(v * 100) + '%', v => { m.walk = v; saveMouse(); updateKeySticks(); }));
+      gk.rows.appendChild(UI.range(tr("Build up speed"), tr("How long a movement key takes to reach full tilt. 0 is instant. Letting go is always instant."), m.ramp, 0, 600, 20, v => v ? v + ' ms' : tr("Off"), v => { m.ramp = v; saveMouse(); }));
+      root.appendChild(gk.wrap);
+
       const g2 = UI.group(tr("Capture key"));
       g2.rows.appendChild(UI.row(tr("Capture or release the mouse"), tr("Pressed in the controller screen."), keyCaptureButton(() => studio.hot.capture, v => { studio.hot.capture = v; store.set('hotkeys', studio.hot); mouseHudRefresh(); })));
+      g2.rows.appendChild(UI.row(tr("Raise the sensitivity"), tr("Pressed while playing. Each press adds about 15%. Not set until you pick a key."), optionalKey(() => studio.hot.sensUp, v => { studio.hot.sensUp = v; store.set('hotkeys', studio.hot); }, {})));
+      g2.rows.appendChild(UI.row(tr("Lower the sensitivity"), tr("Pressed while playing. Each press takes off about 13%. Not set until you pick a key."), optionalKey(() => studio.hot.sensDown, v => { studio.hot.sensDown = v; store.set('hotkeys', studio.hot); }, {})));
       root.appendChild(g2.wrap);
 
       const g3 = UI.group(tr("Mouse buttons and wheel"), tr("On the keyboard layout, choose a control, press its key button, then click a mouse button or scroll the wheel on the box that appears. Mouse buttons work while the mouse is captured."));
@@ -8319,6 +8926,7 @@ on('mouse', (dx, dy) => …)      mouse movement since the last frame (counts), 
 
 press('CROSS')  release('CROSS')  tap('CROSS', 60)      buttons: CROSS CIRCLE SQUARE TRIANGLE L1 R1 L2 R2 L3 R3
                                                          OPTIONS SHARE PS TOUCH UP DOWN LEFT RIGHT (also LS_UP … RS_RIGHT, T_TL …)
+shake('left' | 'right' | 'up' | 'down' | 'forward' | 'back')   shake the controller, for games that ask for it
 setStick('left' | 'right', x, y)   -1 to 1 each; setStick('right', null) lets go
 setTrigger('left' | 'right', 0…1)  analog trigger
 touch(x, y)  untouch()             a finger on the touchpad, 0 to 1 each
@@ -8373,7 +8981,7 @@ Scripts run in a sandbox: no network, no storage, no access to this page. One th
             chip.appendChild(x); chips.appendChild(chip);
           });
           const add = el('select', 'field out-add'); add.appendChild(new Option(tr("+ Add a control"), ''));
-          for (const [a, label] of KEY_ACTIONS) if (!rule.outputs.includes(a)) add.appendChild(new Option(label, a));
+          for (const [a, label] of Object.entries(KEY_ACTION_LABEL)) if (!rule.outputs.includes(a)) add.appendChild(new Option(label, a));
           add.addEventListener('change', () => { if (add.value && rule.outputs.length < 12) { rule.outputs.push(add.value); commit(true); } });
           chips.appendChild(add);
           card.appendChild(chips);
@@ -8386,7 +8994,10 @@ Scripts run in a sandbox: no network, no storage, no access to this page. One th
           area.addEventListener('change', () => { saveRules(); studioReset(); });
           check();
           const loop = UI.check(tr("Repeat while the trigger is held"), '', rule.loop, v => { rule.loop = v; commit(); });
-          card.append(el('p', 'row-desc', tr("One step per line: press CROSS+R1 80 holds both for 80 ms, wait 120 pauses. # starts a note.")), area, err, loop);
+          const rec = UI.button(tr("Record"), '', () => recordBegin(text => { rule.macro = text; saveRules(); renderCustomPage(); }));
+          rec.title = tr("Press the controls on the controller screen. The macro is what you pressed, with the same timing.");
+          const recBar = el('div', 'studio-actions'); recBar.appendChild(rec);
+          card.append(el('p', 'row-desc', tr("One step per line: press CROSS+R1 80 holds both for 80 ms, wait 120 pauses. # starts a note.")), area, err, recBar, loop);
         }
         root.appendChild(card);
       });
@@ -8471,10 +9082,103 @@ Scripts run in a sandbox: no network, no storage, no access to this page. One th
 
     // ---------------------------------------------------------------- studio: start
 
+    // ---------------------------------------------------------------- studio: Motion page
+
+    const SHAKE_ORDER = ['SHAKE_LEFT', 'SHAKE_RIGHT', 'SHAKE_UP', 'SHAKE_DOWN', 'SHAKE_FORWARD', 'SHAKE_BACK'];
+    function renderMotionPage() {
+      const root = $('#motionRoot'), mo = studio.motion, m = studio.mouse;
+      root.textContent = '';
+      const g1 = UI.group(tr("Shake"), tr("Some games, Detroit: Become Human among them, ask for the controller to be shaken or moved. A shake is a short burst of motion sent to the PS4 controller you are using. It needs a payload that takes motion."));
+      g1.rows.appendChild(UI.range(tr("Strength"), tr("How hard the controller is pushed, in G. Games differ in how much they want."), mo.strength, 1, 8, 0.5, v => v.toFixed(1) + ' G', v => { mo.strength = v; saveMotion(); }));
+      g1.rows.appendChild(UI.range(tr("Speed of one swing"), tr("The time for a swing out and back. Lower is quicker."), mo.period, 80, 400, 10, v => v + ' ms', v => { mo.period = v; saveMotion(); }));
+      g1.rows.appendChild(UI.range(tr("Swings per shake"), '', mo.cycles, 1, 5, 1, v => String(v), v => { mo.cycles = v; saveMotion(); }));
+      root.appendChild(g1.wrap);
+
+      const g2 = UI.group(tr("Try a shake"), tr("Open a controller first (the shake goes to the one you are using), then try each one while the game is waiting for it."));
+      const bar = el('div', 'studio-actions');
+      for (const name of SHAKE_ORDER) bar.appendChild(UI.button(KEY_ACTION_LABEL[name], '', () => { if (shakeStart(name)) toast(KEY_ACTION_LABEL[name]); }));
+      g2.rows.remove(); g2.wrap.appendChild(bar);
+      root.appendChild(g2.wrap);
+
+      const g3 = UI.group(tr("Mouse flick"), tr("While the mouse is captured, a quick flick of it shakes the controller that way. Set \"Mouse movement drives\" to Nothing on the Mouse page if you only want flicks."));
+      g3.rows.appendChild(UI.check(tr("Flick the mouse to shake"), '', m.flick, v => { m.flick = v; saveMouse(); renderMotionPage(); }));
+      if (m.flick) g3.rows.appendChild(UI.range(tr("Flick sensitivity"), tr("Higher is easier to trigger. If aiming sets it off by accident, lower it."), m.flickPower, 1, 10, 1, v => String(v), v => { m.flickPower = v; saveMouse(); }));
+      root.appendChild(g3.wrap);
+
+      const g4 = UI.group(tr("Use it from your own controls"), tr("On the Custom controls page, add a rule and pick a shake as the thing it does: a key, a mouse button or the wheel then shakes the controller. A macro can use SHAKE_LEFT, SHAKE_RIGHT, SHAKE_UP, SHAKE_DOWN, SHAKE_FORWARD and SHAKE_BACK like any button, and a script can call shake('left')."));
+      g4.rows.remove(); root.appendChild(g4.wrap);
+    }
+
+    // An optional readout on the controller screen of what is being sent, for checking a preset in the game.
+    studio.viewer = store.get('viewer', false) === true;
+    const viewerNames = ['UP', 'DOWN', 'LEFT', 'RIGHT', 'CROSS', 'CIRCLE', 'SQUARE', 'TRIANGLE', 'L1', 'R1', 'L2', 'R2', 'L3', 'R3', 'SHARE', 'OPTIONS', 'PS', 'TOUCH'];
+    function viewerText(st) {
+      const down = viewerNames.filter(n => st.buttons & B[n]);
+      const axis = v => ((v - 128) / 128).toFixed(1).replace(/^(\d)/, '+$1');
+      return (down.length ? down.map(n => KEY_ACTION_LABEL[n] || n).join(' + ') : '\u2014') + '\nL ' + axis(st.lx) + ' ' + axis(st.ly) + '   R ' + axis(st.rx) + ' ' + axis(st.ry);
+    }
+    let viewerTimer = 0;
+    function viewerRefresh() {
+      const hud = $('#viewerHud');
+      clearInterval(viewerTimer);
+      hud.hidden = !studio.viewer || padView.hidden;
+      if (hud.hidden) return;
+      const tick = () => {
+        if (!studio.viewer || padView.hidden || primaryPad < 0) { hud.hidden = padView.hidden || !studio.viewer; if (padView.hidden) clearInterval(viewerTimer); return; }
+        hud.textContent = viewerText(mergedState(primaryPad));
+      };
+      tick(); viewerTimer = setInterval(tick, 60);
+    }
+    // A live view of what is being sent: the merged state of every source for the pad that is open.
+    let testerTimer = 0;
+    function renderTesterPage() {
+      const root = $('#testerRoot'), section = $('[data-page="tester"]');
+      root.textContent = '';
+      clearInterval(testerTimer);
+      const status = el('p', 'hint', '');
+      const chips = {};
+      const buttons = el('div', 'tester-buttons');
+      for (const name of ['UP', 'DOWN', 'LEFT', 'RIGHT', 'CROSS', 'CIRCLE', 'SQUARE', 'TRIANGLE', 'L1', 'R1', 'L2', 'R2', 'L3', 'R3', 'SHARE', 'OPTIONS', 'PS', 'TOUCH']) {
+        chips[name] = el('span', 'tester-chip', KEY_ACTION_LABEL[name] || name);
+        buttons.appendChild(chips[name]);
+      }
+      const sticks = el('div', 'tester-sticks'), dots = {}, bars = {};
+      for (const [id, label] of [['l', tr("Left stick")], ['r', tr("Right stick")]]) {
+        const box = el('div'), ring = el('div', 'tester-stick'), dot = el('i');
+        ring.appendChild(dot); box.append(ring, el('div', 'tester-label', label)); sticks.appendChild(box); dots[id] = dot;
+      }
+      for (const [id, label] of [['l2', 'L2'], ['r2', 'R2']]) {
+        const box = el('div'), bar = el('div', 'tester-bar'), fill = el('i');
+        bar.appendChild(fill); box.append(bar, el('div', 'tester-label', label)); sticks.appendChild(box); bars[id] = fill;
+      }
+      const g = UI.group(tr("Live"), '');
+      g.rows.remove(); g.wrap.append(status, buttons, sticks);
+      root.appendChild(g.wrap);
+      const g2 = UI.group(tr("On the controller screen"), '');
+      const vcheck = el('input', 'check'); vcheck.type = 'checkbox'; vcheck.checked = studio.viewer;
+      vcheck.addEventListener('change', () => { studio.viewer = vcheck.checked; store.set('viewer', studio.viewer); viewerRefresh(); });
+      const vrow = el('label', 'row'); vrow.append(el('span', 'row-label', tr("Show the buttons being pressed")), vcheck,
+        el('span', 'row-desc', tr("A small readout at the top left of the controller screen. Handy for checking a preset or a custom control while you play.")));
+      g2.rows.appendChild(vrow);
+      root.appendChild(g2.wrap);
+      const tick = () => {
+        if (!root.isConnected || section.hidden) { clearInterval(testerTimer); return; }
+        if (primaryPad < 0) { status.textContent = tr("No controller is open. Open one from the first screen, then come back."); }
+        else status.textContent = tr("Controller {number}", { number: primaryPad + 1 });
+        const st = primaryPad >= 0 ? mergedState(primaryPad) : blankSource(-1);
+        for (const name in chips) chips[name].classList.toggle('on', !!(st.buttons & B[name]));
+        dots.l.style.transform = 'translate(' + ((st.lx - 128) / 128 * 41).toFixed(1) + 'px,' + ((st.ly - 128) / 128 * 41).toFixed(1) + 'px)';
+        dots.r.style.transform = 'translate(' + ((st.rx - 128) / 128 * 41).toFixed(1) + 'px,' + ((st.ry - 128) / 128 * 41).toFixed(1) + 'px)';
+        bars.l2.style.width = (st.l2 / 255 * 100).toFixed(0) + '%'; bars.r2.style.width = (st.r2 / 255 * 100).toFixed(0) + '%';
+      };
+      tick(); testerTimer = setInterval(tick, 50);
+    }
     function studioPage(page) {
       if (page === 'presets') renderPresetsPage();
       else if (page === 'mouse') renderMousePage();
       else if (page === 'custom') renderCustomPage();
+      else if (page === 'motion') renderMotionPage();
+      else if (page === 'tester') renderTesterPage();
       else if (page === 'look') renderLookPage();
     }
     window.addEventListener('beforeunload', () => { try { if (mouseState.captured) mouseRelease(); } catch (e) { /* leaving */ } });
@@ -8496,6 +9200,7 @@ Scripts run in a sandbox: no network, no storage, no access to this page. One th
     for (const tab of $$('.nav-item')) tab.addEventListener('click', () => showPage(tab.dataset.page));
     function openSettings(page) {
       releaseScreen(); heldKeys.clear(); Object.assign(keySource, blankSource(keySource.pad)); studioReset();
+      if (studioRt.recording) { studioRt.recording = null; recHudRefresh(); }
       $('#home').hidden = true; padView.hidden = true;
       document.body.classList.remove('in-pad'); $('#settingsView').hidden = false;
       showPage(page || 'device');
@@ -8504,6 +9209,7 @@ Scripts run in a sandbox: no network, no storage, no access to this page. One th
       $('#settingsView').hidden = true;
       if (primaryPad >= 0) { padView.hidden = false; document.body.classList.add('in-pad'); fitFaceButtons(); }
       else $('#home').hidden = false;
+      viewerRefresh();
     }
     $('#openSettings').addEventListener('click', () => openSettings('device'));
     $('#settingsBack').addEventListener('click', closeSettings);

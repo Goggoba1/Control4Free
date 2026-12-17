@@ -7,12 +7,32 @@ together so a game's setup is one tap away.
 ## Presets
 
 - **Save** the current setup under a name, **Update** it after changes, **Rename**, **Copy** or **Delete** it.
-- **Starter presets** for *GTA V* and *Detroit: Become Human* (mouse + keyboard) are built in. They are a
-  starting point: compare them with the game's own Controls menu and adjust.
+- **Starter presets** are built in. They are starting points: compare them with the game's own Controls menu
+  and adjust. Use **Show the keys** under a preset to read what it sets before loading it, and the search box to
+  find one.
+
+  | Preset | Notes |
+  |---|---|
+  | Standard keyboard | The default keys, mouse off. |
+  | GTA V, Detroit: Become Human | Mouse look. Detroit adds shakes: Z / X left and right, wheel up and down. |
+  | EA SPORTS FC 25 | From EA's Classic layout. WASD moves, the arrows are the right stick. |
+  | Just Shapes & Beats | Move and dash. No source for the game's own defaults was found: check its settings. |
+  | Minecraft Dungeons | From the PS4 layout: roll, three artifacts, potion, map. |
+  | Hitman 3 | Mouse look, from the PS4 layout. The camera-shoulder and notebook buttons are left unset. |
+  | Minecraft Bedrock | Bedrock's controller layout. |
+  | Minecraft Java + Controllable (MrCrayfish) | Bedrock-like, because that is how the mod behaves. Its docs list no default buttons, so check the mod's Controls screen. |
+  | Minecraft Java launcher (Cyrene Launcher) | The launcher's keyboard controls on a pad: arrows, Enter, Esc, Backspace. Q / E replace Page Up / Down, which switch presets here. |
+  | Subnautica, Subnautica: Below Zero | Mouse look. Published lists disagree on a few buttons (swim up and down, sprint): check Options > Controller. |
+  | Cemu (Wii U) | Nintendo button positions: A is the right button, B the bottom one. The mouse is the right stick. |
+  | Dolphin (GameCube / Wii) | GameCube positions, the mouse is the C-stick, Z and X shake the Wii Remote. |
+  | RetroArch | SNES-style RetroPad. |
+  | PS4 menus and browser | The captured mouse is a finger on the touchpad. |
 - **Export** writes a `.json` file; **Import** reads one. Scripts in an imported preset always start **off**:
   read them, then switch them on yourself.
 - While playing, **PageUp** and **PageDown** step through the presets, and the Options menu (☰) has a list.
   Both keys can be changed on the Presets page.
+- **Sensitivity keys.** Optionally pick a key to raise and one to lower the mouse sensitivity while playing
+  (Mouse page). Each press changes it by about 15%.
 - A preset can optionally carry the look (theme, wallpaper, light bar) too.
 
 ## Mouse
@@ -32,6 +52,11 @@ with the browser's Pointer Lock. **Esc** or **F2** gives it back.
 Mouse buttons and the wheel are keys like any other. On **Keyboard**, choose a control, press its key button,
 then click a mouse button or scroll on the box that appears. Defaults in the GTA V starter: left click is R2,
 right click is L2.
+
+**Precision and keyboard movement.** A *precision key* slows the mouse while held, for aiming. A *walk key* makes
+WASD move the left stick only part of the way. *Build-up* makes the stick ease in instead of jumping to full.
+**Mouse flick** (Motion page) turns a fast mouse swipe into a shake. **Nothing** is also a choice for what the mouse
+moves, for presets where it only clicks.
 
 If capturing fails, click the page once and try again; the browser only grants Pointer Lock after a click or key press.
 
@@ -75,9 +100,29 @@ log('shown under the script')
 
 The Custom controls page has working examples to start from.
 
+## Motion: shakes
+
+Some games, Detroit: Become Human among them, ask for the controller to be shaken. The **Motion** page sets the
+strength, speed and number of swings, and has a test button for each of the six shakes (left, right, up, down,
+forward, back). A shake can be the output of a rule (a key, a mouse button or the wheel), a macro line
+(`SHAKE_LEFT`) or a script (`shake('left')`). It needs a payload that takes motion, and the controller screen
+open. The shake goes to the PS4 controller you are using.
+
+## Recording, backups, the tester
+
+- **Record a macro** in the macro editor: press the controls you want and tap the banner to stop; the timing is
+  kept (up to 200 steps and five minutes).
+- **Back up everything** (presets, settings, custom controls) to one file on the Presets page, and restore it
+  later. Scripts in a backup come back switched off.
+- **Tester** shows what is being sent right now from every source. An optional readout at the top left of the
+  controller screen shows the buttons being pressed while you play.
+- **Controller screen**: lower the controls' opacity, or dim the screen after a time with no input.
+
 ## Looks
 
 - **Colour mode**: dark, light, or follow the device. Eight ready-made colour schemes.
+- **Keep text readable**: if the wallpaper (the Midnight scheme counts) is dark while the colour mode is light, or the
+  other way round, the page switches to the palette that can be read. It is on by default and can be turned off.
 - **Wallpaper**: a picture, a GIF or a video from the device (kept in the browser, not uploaded), a web address, a
   colour or a gradient, with fit, dimming and blur.
 - **Custom CSS**: your own rules for the whole page.

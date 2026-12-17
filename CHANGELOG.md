@@ -19,6 +19,15 @@ Presets, mouse control, custom controls and looks. See [Studio](docs/studio.md).
   a picture, GIF, video, web address, colour or gradient, plus optional custom CSS.
 - **Light bar.** Choose the colour of the touchpad's glowing strip and the screen-edge glow: solid, rainbow,
   breathing, or reacting to presses. A linked DualShock 4 or DualSense can show it too.
+- **Game starters.** EA SPORTS FC 25, Just Shapes & Beats, Minecraft Dungeons, Hitman 3, Minecraft Bedrock, Minecraft
+  Java (Cyrene Launcher and the Controllable mod), Subnautica, Subnautica: Below Zero, Cemu, Dolphin, RetroArch and a
+  PS4 menus preset. Each preset can show its keys before it is used, and presets can be searched.
+- **Shakes.** Shake the controller left, right, up, down, forward or back from a key, a mouse button, the wheel, a
+  mouse flick, a macro or a script, for games that ask for it. Detroit's starter uses them.
+- **Readable text on a wallpaper.** Light mode over a dark wallpaper (Midnight, for one) no longer gives dark text on
+  dark; the readable palette is picked automatically.
+- Precision and walk keys, a build-up for keyboard sticks, mouse sensitivity hotkeys, a macro recorder, a Tester
+  page with an on-screen button readout, whole backups, controller opacity and dimming when idle.
 - `?safe` in the address turns custom CSS, wallpaper and scripts off if a look ever makes the page unusable.
 
 ## 1.3.1 — 2026-10-24
